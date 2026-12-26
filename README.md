@@ -1,15 +1,40 @@
 # Study Language
 
-Web tự học ngoại ngữ, chạy trong một file HTML duy nhất:
-
-- **Tiếng Anh**: IELTS 7.0, kèm mục **Ngữ pháp A–Z** ôn lại toàn bộ ngữ pháp (39 bài, mỗi bài có hình minh họa, 8 ví dụ bấm nghe được, quiz 6 câu; kiểm tra tổng hợp 20 câu)
-- **Tiếng Trung**: HSK1–HSK2, tiếng Trung công việc, xuất nhập khẩu
-- **Tiếng Nhật**: kana, N5, tiếng Nhật công việc/IT, xuất nhập khẩu
-- **Tiếng Hàn**: Hangul, TOPIK I, tiếng Hàn công việc/IT, xuất nhập khẩu
-
-Cả 4 thứ tiếng có lộ trình theo tuần (bấm là mở đúng bài), trò chơi **Chuỗi từ** ôn từ vựng (gõ đúng để giữ chuỗi)
-và trang tài liệu chính thức (đề thi thử miễn phí, PDF band descriptors, nơi mua sách chính hãng).
+Web tự học ngoại ngữ, mở là học, không cần cài gì và không cần tài khoản.
 
 Mở trang: https://nghoangson03.github.io/study-language/
 
-Tiến độ học lưu trong trình duyệt của người dùng (localStorage), không gửi lên máy chủ.
+## Có gì
+
+- **Tiếng Anh**: IELTS 7.0 trở lên. Bốn kỹ năng, phát âm, 258 cụm từ theo chủ đề, 17 bộ bài tập, **Ngữ pháp A–Z** 39 bài (mỗi bài có hình minh hoạ, ví dụ bấm nghe được, bài kiểm tra 6 câu; kiểm tra tổng hợp 20 câu), sổ điểm thi thử, sổ lỗi, đồng hồ thi, máy tính band
+- **Tiếng Trung**: HSK 1–2, tiếng Trung công việc, xuất nhập khẩu, tập viết chữ Hán theo thứ tự nét
+- **Tiếng Nhật**: kana, kanji N5, từ vựng N5, tiếng Nhật công việc và IT, xuất nhập khẩu
+- **Tiếng Hàn**: hangul, TOPIK I, tiếng Hàn công việc và IT, xuất nhập khẩu
+
+Mỗi thứ tiếng có trang chính riêng (từ hôm nay, việc học tiếp, luyện nhanh, mục lục), lộ trình theo tuần bấm là mở đúng bài,
+thẻ nhớ, bài tập có giải thích từng câu, trò chơi **Chuỗi từ** và trang tài liệu chính thức.
+
+Bấm `Ctrl K` (hoặc nút kính lúp) để tìm bài, từ vựng của cả bốn thứ tiếng. Mục **Cài đặt** có ba màu nền (tối, sáng, giấy),
+cỡ chữ, giọng và tốc độ đọc.
+
+## Tiến độ học
+
+Lưu trong trình duyệt của người dùng (localStorage), không gửi lên máy chủ. Mục **Cài đặt** có nút **Tải bản sao lưu**
+và **Nạp bản sao lưu** để giữ lại hoặc chuyển sang máy khác.
+
+## Các file
+
+| Chỗ | Nội dung |
+| --- | --- |
+| `index.html` | khung trang và nội dung các mục tiếng Anh |
+| `css/` | màu, chữ, bố cục |
+| `js/` | phần chạy: điều hướng, bài tập, thẻ nhớ, trò chơi, tìm kiếm, từng thứ tiếng |
+| `data/` | ngữ pháp tiếng Anh, hình minh hoạ, nét chữ Hán và kana (nét chữ chỉ tải khi mở phần viết) |
+
+Trang gồm nhiều file nên khi tải về máy thì giữ nguyên cả thư mục, rồi mở `index.html`.
+Khi sửa một file trong `css/`, `js/` hoặc `data/`, đổi luôn số `?v=` của file đó trong `index.html` để trình duyệt không dùng bản cũ.
+
+## Nguồn nét chữ
+
+- Nét kana và kanji: [KanjiVG](https://kanjivg.tagaini.net/), giấy phép CC BY-SA 3.0
+- Nét chữ Hán: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), hiển thị bằng [Hanzi Writer](https://hanziwriter.org/)
