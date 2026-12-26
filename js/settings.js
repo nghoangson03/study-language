@@ -42,6 +42,17 @@ async function load(file){
   try{for(const [,v] of e)JSON.parse(v)}catch(x){toast('Bản sao lưu bị hỏng nên chưa nạp gì.');return}
   Object.keys(dump()).forEach(k=>localStorage.removeItem(k));e.forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}
 
+/* ---------- thêm trang ra màn hình chính của điện thoại ---------- */
+let inst=null;
+if(TOUCH)addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(box.open){const h=$('#st-app',box);if(h)h.outerHTML=home()}});
+addEventListener('appinstalled',()=>{inst=null});
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+function home(){
+  if(!TOUCH||!/^http/.test(location.protocol)||navigator.standalone||matchMedia('(display-mode:standalone)').matches)return'';
+  return '<div id="st-app"><h3>Mở như một ứng dụng</h3>'+(inst?'<p class="mini">Thêm trang ra màn hình chính để mở nhanh, không còn thanh địa chỉ.</p><button type="button" class="btn gh sm" data-k="app">'+icon('download')+'Thêm ra màn hình chính</button>':
+    IOS?'<p class="mini">Trong Safari, bấm nút Chia sẻ rồi chọn “Thêm vào MH chính”. Ứng dụng này lưu tiến độ riêng với Safari: muốn mang tiến độ sang thì tải bản sao lưu ở đây, rồi mở ứng dụng và nạp vào.</p>':
+    '<p class="mini">Mở menu của trình duyệt rồi chọn “Thêm vào màn hình chính”.</p>')+'</div>'}
+
 function draw(){
   const t=LS.get('theme','dark'),z=LS.get('zoom',1);
   box.innerHTML='<div class="st-h"><h2>Cài đặt</h2><button type="button" class="ib" data-k="x" aria-label="Đóng cài đặt">'+icon('x')+'</button></div><div class="st-b">'+
@@ -49,7 +60,7 @@ function draw(){
     '<h3>Cỡ chữ trong bài</h3><div class="zoomer"><button type="button" class="ib" data-k="z-" aria-label="Chữ nhỏ hơn"'+(z<=ZOOM[0]?' disabled':'')+'>'+icon('minus')+'</button><output>'+Math.round(z*100)+'%</output><button type="button" class="ib" data-k="z+" aria-label="Chữ to hơn"'+(z>=ZOOM[ZOOM.length-1]?' disabled':'')+'>'+icon('plus')+'</button></div>'+
     '<h3>Giọng đọc</h3><div class="st-vs">'+['en','zh','jp','ko'].map(voiceRow).join('')+'</div><p class="mini">Chrome và Edge có sẵn giọng tự nhiên cho cả 4 thứ tiếng khi có mạng.</p>'+
     '<h3>Hiển thị chữ</h3>'+toggles()+
-    '<h3>Tiến độ học</h3><p class="mini">Tiến độ chỉ lưu trong trình duyệt này. Đổi máy hoặc xoá dữ liệu trình duyệt thì mất, nên thỉnh thoảng hãy tải một bản sao lưu.</p>'+
+    home()+'<h3>Tiến độ học</h3><p class="mini">Tiến độ chỉ lưu trong trình duyệt này. Đổi máy hoặc xoá dữ liệu trình duyệt thì mất, nên thỉnh thoảng hãy tải một bản sao lưu.</p>'+
     '<div class="row"><button type="button" class="btn gh sm" data-k="save">'+icon('download')+'Tải bản sao lưu</button><button type="button" class="btn gh sm" data-k="load">'+icon('upload')+'Nạp bản sao lưu</button><input type="file" id="st-file" accept=".json,application/json" hidden></div></div>'}
 box.addEventListener('click',e=>{
   if(e.target===box){box.close();return}
@@ -59,6 +70,7 @@ box.addEventListener('click',e=>{
   else if(k==='z-'||k==='z+'){const c=LS.get('zoom',1),i=Math.max(0,Math.min(ZOOM.length-1,ZOOM.reduce((p,z,j)=>Math.abs(z-c)<Math.abs(ZOOM[p]-c)?j:p,0)+(k==='z+'?1:-1)));zoom(ZOOM[i]);
     $('output',box).textContent=Math.round(ZOOM[i]*100)+'%';$('[data-k="z-"]',box).disabled=!i;$('[data-k="z+"]',box).disabled=i===ZOOM.length-1}
   else if(k==='test')V[b.closest('.st-v').dataset.l].test(b);
+  else if(k==='app'){if(inst){inst.prompt();inst=null;box.close()}}
   else if(k==='save')save();else if(k==='load')$('#st-file',box).click()});
 box.addEventListener('change',e=>{const c=e.target;
   if(c.id==='st-file'){if(c.files[0])load(c.files[0]);c.value='';return}

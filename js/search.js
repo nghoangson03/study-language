@@ -50,13 +50,14 @@ function draw(){
     '<p class="se-e">Không thấy gì khớp với “'+esc(q)+'”. Thử từ ngắn hơn, gõ không dấu, hoặc gõ nghĩa tiếng Việt.</p>';
   $('#se-list').scrollTop=0;$('input',box).setAttribute('aria-activedescendant',hits.length?'se-0':'')}
 function move(d){if(!hits.length)return;sel=(sel+d+hits.length)%hits.length;$$('.se-i',box).forEach((x,i)=>x.setAttribute('aria-selected',i===sel));
-  $('#se-'+sel).scrollIntoView({block:'nearest'});$('input',box).setAttribute('aria-activedescendant','se-'+sel)}
+  into($('#se-list'),$('#se-'+sel));$('input',box).setAttribute('aria-activedescendant','se-'+sel)}
 function pick(i){const x=hits[i];if(!x)return;box.close();document.body.classList.remove('navopen');x.go()}
 function open(q=''){
   if(box.open)return;
   if(!box.firstChild){
-    box.innerHTML='<div class="se-in">'+icon('search')+'<input type="search" role="combobox" aria-expanded="true" aria-controls="se-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tìm bài, ngữ pháp, từ vựng" aria-label="Tìm bài, ngữ pháp, từ vựng"><button type="button" class="ib" aria-label="Đóng tìm kiếm">'+icon('x')+'</button></div><div id="se-list" role="listbox" aria-label="Kết quả"></div>';
-    $('input',box).addEventListener('input',draw);$('.ib',box).onclick=()=>box.close();
+    box.innerHTML='<div class="se-in">'+icon('search')+'<input type="search" role="combobox" aria-expanded="true" aria-controls="se-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Tìm bài, ngữ pháp, từ vựng" aria-label="Tìm bài, ngữ pháp, từ vựng"><button type="button" class="ib" aria-label="Đóng tìm kiếm">'+icon('x')+'</button></div><div id="se-list" role="listbox" aria-label="Kết quả"></div>';
+    $('input',box).addEventListener('input',draw);$('#se-list').addEventListener('touchmove',()=>$('input',box).blur(),{passive:true}); /* kéo xem kết quả thì đóng bàn phím */
+    $('.ib',box).onclick=()=>box.close();
     box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}
       else if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();pick(sel)}});
     box.addEventListener('click',e=>{if(e.target===box){box.close();return}const i=e.target.closest('.se-i');if(i&&!e.target.closest('.say'))pick(+i.dataset.i)});

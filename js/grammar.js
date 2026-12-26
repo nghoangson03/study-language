@@ -121,12 +121,12 @@ function test(group){
   Quiz.run($('#ga-quiz'),{items,focus:1,review:it=>'<p>Thuộc bài: <button type="button" class="lk" data-id="'+it.tid+'">'+esc(GA[byId[it.tid]].t)+'</button></p>',
     onDone:(ok,n,wrong)=>{const ids=[...new Set(wrong.map(x=>x.tid))];$('#ga-weak').innerHTML=ids.length?'<h2>Nên ôn lại</h2><div class="chips">'+ids.map(id=>'<button type="button" class="chip" data-id="'+id+'">'+icon('abc')+'<span>'+esc(GA[byId[id]].t)+'</span></button>').join('')+'</div>':''}})}
 
-function go(id){open(id);Nav.sub('ngp',id);scrollTo({top:0});document.dispatchEvent(new Event('redraw'))}
+function go(id){open(id);Nav.sub('ngp',id);scrollTo({top:0})}
 root.addEventListener('click',e=>{
   const b=e.target.closest('[data-id],[data-act]');if(!b||!root.contains(b))return;const a=b.dataset.act;
   if(b.dataset.id)go(b.dataset.id);
   else if(a==='home')Nav.open('en/ngp');
-  else if(a==='test'||a==='again'){test($('#ga-tg')?$('#ga-tg').value||undefined:undefined);Nav.sub('ngp','test');scrollTo({top:0});document.dispatchEvent(new Event('redraw'))}
+  else if(a==='test'||a==='again'){test($('#ga-tg')?$('#ga-tg').value||undefined:undefined);Nav.sub('ngp','test');scrollTo({top:0})}
   else if(a==='done'){const id=st.last;if(st.done[id])delete st.done[id];else st.done[id]=true;save();mark()}});
 /* bấm mục "Ngữ pháp A–Z" luôn về mục lục; bài đang học dở nằm ở nút "Học tiếp" */
 $('.nb[data-t="ngp"]').addEventListener('click',home);home();

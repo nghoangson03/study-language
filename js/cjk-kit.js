@@ -23,11 +23,15 @@ const CJK={
       '<div class="row"><button type="button" class="btn" id="q-again">'+icon('refresh')+'Làm lượt mới</button><button type="button" class="btn gh" id="q-back">Chọn dạng bài khác</button></div>'+
       (Q.wrong.length?'<h2>Câu sai</h2><div class="wronglist">'+Q.wrong.map(wrongHTML).join('')+'</div>':'')+'</div></div>'},
   /* khung chữ cuộn được: vẽ lại mà vẫn đứng yên chỗ đang xem; lần đầu thì đưa chữ đang chọn vào giữa */
-  keep:(root,sel)=>{const b=root.querySelector(sel);return b?b.scrollTop:-1},
-  restore(root,sel,y){const b=root.querySelector(sel);if(!b)return;const on=b.querySelector('[aria-pressed="true"]');
-    b.scrollTop=y>=0?y:on?on.offsetTop-b.offsetTop-(b.clientHeight-on.offsetHeight)/2:0},
+  keep:(root,sel)=>{const b=root.querySelector(sel);return b&&[b.scrollLeft,b.scrollTop]},
+  restore(root,sel,at){const b=root.querySelector(sel);if(!b)return;if(at)[b.scrollLeft,b.scrollTop]=at;else into(b,b.querySelector('[aria-pressed="true"]'),1)},
+  /* vừa trả lời xong: con trỏ về nút Câu tiếp, đưa lời giải vào tầm nhìn */
+  show(root){const nx=root.querySelector('#q-next');nx.focus({preventScroll:true});settle(root.querySelector('.opts,#o-ans'),root.querySelector('#q-ex'))},
   /* nhãn phím tắt ở thẻ nhớ */
   keys:'<p class="mini fc-keys">Phím tắt: <kbd>Space</kbd> lật, <kbd>1</kbd> chưa nhớ, <kbd>2</kbd> nhớ rồi, <kbd>R</kbd> nghe lại</p>'};
+
+/* chạm vào đâu trên thẻ cũng lật được */
+document.addEventListener('click',e=>{const c=e.target.closest('.fc'),b=c&&!e.target.closest('button')&&c.querySelector('#f-flip');if(b)b.click()});
 
 /* bài trắc nghiệm: phím 1–4 hoặc A–D chọn đáp án */
 document.addEventListener('keydown',e=>{

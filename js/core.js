@@ -14,6 +14,37 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 /* chuỗi HTML → chữ thường */
 const textOf=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content.textContent.replace(/\s+/g,' ').trim()};
 const icon=(n,c)=>'<svg class="i'+(c?' '+c:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+/* PHONE: màn hẹp như điện thoại · TOUCH: máy dùng ngón tay, không có chuột */
+const PHONE=matchMedia('(max-width:719px)'),TOUCH=matchMedia('(hover:none)').matches;
+/* đưa một phần tử vào tầm nhìn trong khung cuộn của riêng nó. Không dùng scrollIntoView vì Safari kéo luôn cả trang theo */
+function into(box,el,mid){
+  if(!box||!el)return;const a=box.getBoundingClientRect(),b=el.getBoundingClientRect(),y=b.top-a.top-(a.height-b.height)/2,x=b.left-a.left-(a.width-b.width)/2;
+  if(mid||b.top<a.top+44||b.bottom>a.bottom-20)box.scrollTop+=y;if(mid||b.left<a.left||b.right>a.right)box.scrollLeft+=x}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* sang câu khác khi trang còn đang trượt dở: dừng trượt, tới thẳng chỗ cần */
+const jump=y=>scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});
+/* trả lời xong: trên điện thoại khung lời giải (.qz-s) dính ở đáy màn, kéo trang lên vừa đủ để vẫn thấy đáp án */
+function settle(opts,sheet){
+  if(!sheet)return;sheet.className='qz-s on '+($('.exp.no',sheet)?'no':'ok');
+  if(!PHONE.matches){const nx=$('.qz-f .btn',sheet);if(nx)nx.scrollIntoView({block:'nearest'});return}
+  if(!opts)return;const R=e=>e.getBoundingClientRect();sheet.style.animation='none';const end=R(sheet).top-10;sheet.style.animation='';const head=R($('#topbar')).bottom+8;let {top,bottom}=R(opts);
+  /* nhiều đáp án quá thì chỉ cần thấy câu đã chọn và câu đúng */
+  if(bottom-top>end-head){const k=$$('.ok,.right,.no,.wrong',opts).map(R);if(k.length){top=Math.min(...k.map(r=>r.top));bottom=Math.max(...k.map(r=>r.bottom))}}
+  const dy=bottom>end?Math.min(bottom-end,top-head):top<head?top-head:0;
+  if(Math.abs(dy)>1)scrollBy({top:dy,behavior:calm.matches?'auto':'smooth'})}
+/* vuốt thẻ nhớ đã lật: sang phải là nhớ, sang trái là chưa nhớ. Vuốt dọc vẫn cuộn trang như thường */
+function swipeCard(host,sel,rate){
+  let c=null,x0=0,y0=0,dx=0,on=false;
+  const put=(k,x,slow)=>{k.style.transition=slow?'transform .18s ease-out,opacity .18s':'none';k.style.transform=x?'translateX('+x+'px) rotate('+(x/28).toFixed(2)+'deg)':'';k.dataset.sw=x>70?'yes':x<-70?'no':''};
+  host.addEventListener('pointerdown',e=>{const k=e.target.closest(sel);if(!k||e.pointerType==='mouse'||!e.isPrimary)return;c=k;x0=e.clientX;y0=e.clientY;dx=0;on=false});
+  host.addEventListener('pointermove',e=>{if(!c||!e.isPrimary)return;dx=e.clientX-x0;
+    if(!on){const dy=Math.abs(e.clientY-y0);if(Math.abs(dx)<8&&dy<8)return;if(dy>Math.abs(dx)){c=null;return}on=true;try{c.setPointerCapture(e.pointerId)}catch(x){}}
+    put(c,dx)});
+  const end=ok=>{const k=c;c=null;if(!k||!on)return;if(!ok||Math.abs(dx)<70){put(k,0,1);return}
+    const good=dx>0;LS.set('swiped',LS.get('swiped',0)+1);k.classList.remove('flip');put(k,(good?1:-1)*innerWidth,1);k.style.opacity=0;setTimeout(()=>rate(good),150)};
+  host.addEventListener('pointerup',()=>end(true));host.addEventListener('pointercancel',()=>end(false))}
+/* lời nhắc vuốt thẻ: hiện vài lần đầu cho tới khi quen tay */
+const swipeTip=()=>TOUCH&&LS.get('swiped',0)<4?'<span class="fl-tip">Vuốt trái: chưa nhớ. Vuốt phải: nhớ rồi</span>':'';
 const shuffled=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function beep(n=2){try{const a=new (window.AudioContext||window.webkitAudioContext)();
@@ -123,13 +154,13 @@ const Nav=(()=>{
     return !v?$('.nb[data-hub="'+l+'"]'):l==='en'?$('.nb[data-t="'+v+'"]:not([data-zv],[data-jv],[data-kv])'):$('.nb[data-'+LANGS[l].attr+'="'+v+'"]')}
   function push(r){cur=r;if(quiet)return;
     try{const h='#'+r;if(location.hash===h)return;history.pushState({y:0},'',h)}catch(e){}}
-  const keepY=()=>{if(quiet)return;try{history.replaceState({y:Math.round(scrollY)},'',location.href)}catch(e){}};
+  const keepY=()=>{const y=Math.round(scrollY);if(quiet||(history.state&&history.state.y===y))return;try{history.replaceState({y},'',location.href)}catch(e){}};
   function show(b){
     keepY();from=cur;const r=routeOf(b),l=r.split('/')[0];
     $$('.nb.on').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current')});b.classList.add('on');b.setAttribute('aria-current','page');
     $$('main>section.on').forEach(s=>s.classList.remove('on'));
     const t=$('#s-'+b.dataset.t);if(t)t.classList.add('on');
-    document.body.dataset.lang=l;document.body.classList.remove('navopen');
+    document.body.dataset.lang=l;document.body.classList.remove('navopen','down');
     LS.set('tab',b.dataset.t);LS.set('lang',l);if(l==='en'&&!b.dataset.hub)store.set('hn_entab',b.dataset.t);
     push(r);scrollTo({top:0});
     /* báo cho phần khác sau khi mục đã vẽ xong nội dung */
@@ -139,10 +170,14 @@ const Nav=(()=>{
   function open(r,o={}){const b=btn(r);if(!b)return false;const sub=r.split('/').slice(2).join('/'),v=r.split('/')[1];
     quiet=!!o.quiet;b.click();if(sub&&subs[v]){let x=sub;try{x=decodeURIComponent(sub)}catch(e){}subs[v](x);push(r)}quiet=false;return true}
   /* mục con đang mở (bài ngữ pháp, bộ bài tập): ghi thêm vào địa chỉ */
-  function sub(v,s){const r='en/'+v+(s?'/'+encodeURIComponent(s):'');if(r===cur)return;if(!quiet)keepY();push(r)}
+  function sub(v,s){const r='en/'+v+(s?'/'+encodeURIComponent(s):'');if(r!==cur){if(!quiet)keepY();push(r)}document.dispatchEvent(new Event('redraw'))}
   addEventListener('popstate',e=>{const y=(e.state&&e.state.y)||0;open(location.hash.slice(1)||LS.get('lang','en'),{quiet:true});setTimeout(()=>scrollTo(0,y),0)});
+  /* điện thoại hay tải lại trang khi vừa chuyển qua ứng dụng khác: nhớ chỗ đang đọc để mở lại đúng chỗ */
+  const AT='i7_at',stay=()=>{try{sessionStorage.setItem(AT,JSON.stringify([cur,Math.round(scrollY)]))}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stay()});addEventListener('pagehide',stay);
   function start(){try{history.scrollRestoration='manual'}catch(e){}
-    const h=location.hash.slice(1);if(h&&btn(h)){open(h,{quiet:true});return}
+    const h=location.hash.slice(1);if(h&&btn(h)){let y=0;try{const a=JSON.parse(sessionStorage.getItem(AT));if(a&&a[0]===h)y=a[1]}catch(e){}
+      open(h,{quiet:true});if(y)setTimeout(()=>scrollTo(0,y),0);return}
     const t=LS.get('tab','');const l=LS.get('lang',['zh','jp','ko'].includes(t)?t:'en');
     try{history.replaceState({y:0},'','#'+l)}catch(e){}open(l,{quiet:true})}
   const item=r=>{const [l,v]=r.split('/');for(const [,xs] of NAV[l]||[])for(const x of xs)if(x[0]===(v||'hub'))return x;return null};
@@ -165,14 +200,25 @@ function findText(sec,txt,sels=['h1,h2,h3,h4','details>summary','tr','b,strong']
   const n=txt.toLowerCase();if(!sec)return null;
   for(const s of sels){const el=$$(s,sec).find(e=>e.textContent.replace(/\s+/g,' ').toLowerCase().includes(n));if(el)return el}return null}
 
-/* bảng ≥3 cột: trên điện thoại hiện thành từng thẻ (nhãn cột lấy từ hàng tiêu đề) */
+/* bảng ≥3 cột trên điện thoại. Vừa màn (mỗi ô nhiều nhất 2 dòng) thì giữ dạng bảng; không vừa thì mỗi hàng thành một khối,
+   nhãn cột lấy từ hàng tiêu đề, các cột ngắn liền nhau đứng chung một hàng. Tính theo số chữ vì bảng có thể đang ẩn. */
+function tableFits(rows,n){
+  const min=Array(n).fill(0),max=Array(n).fill(0);
+  rows.forEach((r,k)=>[...r.cells].forEach((c,i)=>{const s=c.textContent.trim();min[i]=Math.max(min[i],...s.split(/\s+/).map(w=>w.length));if(k)max[i]=Math.max(max[i],s.length)}));
+  const free=46-2*(n-1)-min.reduce((a,b)=>a+b,0);if(free<0)return false;
+  const want=max.map((x,i)=>Math.max(0,x-min[i])),sum=want.reduce((a,b)=>a+b,0)||1;
+  return max.every((x,i)=>x<=2*(min[i]+free*want[i]/sum))}
 function stackTables(scope){
-  $$('table:not(.stk)',scope).forEach(tb=>{
-    if(tb.querySelector('[rowspan],[colspan],input,select,textarea')||tb.closest('#s-zh,#s-jp,#s-ko'))return;
+  $$('table:not(.stk,.fit,.pair)',scope).forEach(tb=>{
+    if(tb.querySelector('[rowspan],[colspan],input,select,textarea')||tb.closest('#s-zh,#s-jp,#s-ko')&&!tb.closest('.levels'))return;
     const rows=[...tb.rows];if(rows.length<2)return;
     const hd=rows[0];if(hd.querySelector('td')||!hd.querySelector('th'))return;
-    const labels=[...hd.cells].map(c=>c.textContent.trim());if(labels.length<3)return;
-    rows.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(labels[i])c.setAttribute('data-l',labels[i]);
+    const labels=[...hd.cells].map(c=>c.textContent.trim()),n=labels.length;if(n<3)return;
+    if(!tb.id&&tableFits(rows,n)){tb.classList.add('fit');return}
+    /* tiêu đề lặp lại thành từng cặp (Trực tiếp, Tường thuật, Trực tiếp, Tường thuật): mỗi cặp một hàng */
+    if(n===4&&labels[0]===labels[2]&&labels[1]===labels[3]){tb.classList.add('pair');return}
+    const len=labels.map((l,i)=>Math.max(l.length*.8,...rows.slice(1).map(r=>r.cells[i]?r.cells[i].textContent.trim().length:0))),short=i=>i>0&&i<n&&len[i]<=14,run=labels.map((l,i)=>short(i)&&(short(i-1)||short(i+1)));
+    rows.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(labels[i])c.setAttribute('data-l',labels[i]);if(run[i])c.classList.add('fl');
       if(i===0&&labels[0]&&c.textContent.trim().length<=3)c.classList.add('k1');
       const sp=document.createElement('span');sp.className='cv';while(c.firstChild)sp.appendChild(c.firstChild);c.appendChild(sp)}));
     rows.forEach(r=>[...r.cells].forEach(c=>{if(c.textContent.trim().length<10)c.classList.add('nw')}));

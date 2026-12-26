@@ -97,7 +97,7 @@ const Drill=(()=>{
   const live=()=>{const z=$('#drillHost .qz',root);return !!(z&&z.live())},away=()=>!/^en\/drill/.test(Nav.from);
   function home(){
     const s=LS.get('scores',{}),done=Object.keys(DRILLS).filter(k=>s[k]&&s[k].t>=5),weak=done.sort((a,b)=>s[a].c/s[a].t-s[b].c/s[b].t)[0];
-    root.innerHTML='<div class="top"><h1>Phòng bài tập</h1></div><p class="sub">'+Object.keys(DRILLS).length+' bộ, '+DRILL_N+' câu, câu nào cũng có giải thích ngay sau khi chọn. Dùng được bàn phím: <span class="nw"><kbd>1</kbd>–<kbd>4</kbd></span> chọn đáp án, <kbd>Enter</kbd> sang câu tiếp.</p>'+
+    root.innerHTML='<div class="top"><h1>Phòng bài tập</h1></div><p class="sub">'+Object.keys(DRILLS).length+' bộ, '+DRILL_N+' câu, câu nào cũng có giải thích ngay sau khi chọn.<span class="kb"> Dùng được bàn phím: <span class="nw"><kbd>1</kbd>–<kbd>4</kbd></span> chọn đáp án, <kbd>Enter</kbd> sang câu tiếp.</span></p>'+
       '<div class="row room-go"><button type="button" class="btn" data-a="mix">'+icon('shuffle')+'Trộn 10 câu bất kỳ</button>'+
       (weak&&s[weak].c/s[weak].t<.8?'<button type="button" class="btn gh" data-k="'+weak+'">Luyện bộ yếu nhất: '+DRILLS[weak].n+'</button>':'')+'</div>'+
       ['Listening','Reading','Writing','Ngữ pháp'].map(g=>'<h2>'+g+'</h2><div class="decks">'+Object.entries(DRILLS).filter(([,d])=>d.g===g).map(([k,d])=>
@@ -108,7 +108,7 @@ const Drill=(()=>{
     if(now===k&&live()&&away()){Nav.sub('drill',k);return}
     now=k;
     root.innerHTML=crumb('home','Phòng bài tập',d.g)+'<div class="top"><h1>'+d.n+'</h1></div><div id="drillHost"></div>';
-    drillRun($('#drillHost'),k,{focus:1});Nav.sub('drill',k);scrollTo(0,0)}
+    drillRun($('#drillHost'),k,{focus:1,keep:k});Nav.sub('drill',k);scrollTo(0,0)}
   function mix(back){
     if(back===true&&now==='mix'&&live()&&away())return;
     now='mix';const pool=Object.entries(DRILLS).filter(([k])=>k!=='spell').flatMap(([k,d])=>d.items.map(it=>({...it,bank:k,_p:d.p})));
@@ -154,7 +154,7 @@ const Flash=(()=>{
   const root=$('#flashRoom'),SIZE=20,MODES=[['ev','Anh sang Việt'],['ve','Việt sang Anh'],['au','Nghe rồi nhớ nghĩa']];
   let mode=LS.get('fcmode','ev'),topic='ALL',q=[],flip=false,total=0,ok=0,miss=new Set(),on=false;
   const list=t=>t==='ALL'?VOC_ALL:VOC_ALL.filter(x=>x.t===t),nm=t=>t==='ALL'?'Tất cả chủ đề':t;
-  const seg=()=>'<div class="seg" role="group" aria-label="Kiểu thẻ">'+MODES.map(m=>'<button type="button" data-m="'+m[0]+'" aria-pressed="'+(m[0]===mode)+'">'+m[1]+'</button>').join('')+'</div>';
+  const seg=()=>'<div class="seg eq" role="group" aria-label="Kiểu thẻ">'+MODES.map(m=>'<button type="button" data-m="'+m[0]+'" aria-pressed="'+(m[0]===mode)+'">'+m[1]+'</button>').join('')+'</div>';
   function home(){
     on=false;const k=known(),last=LS.get('fcdeck','');
     root.innerHTML='<div class="top"><h1>Thẻ nhớ</h1></div><p class="sub">Chọn một chủ đề, mỗi lượt '+SIZE+' thẻ, thẻ chưa thuộc ra trước. Bấm “Nhớ rồi” hai lần ở hai lượt khác nhau thì thẻ được tính là đã thuộc.</p>'+
@@ -176,7 +176,7 @@ const Flash=(()=>{
     const back='<p class="fl-w eng" lang="en">'+esc(c.w)+'</p><p class="fl-vi">'+esc(c.vi)+'</p><p class="fl-ex eng" lang="en">'+markIn(c.ex,c.w)+' '+sayBtn(c.ex,'câu mẫu')+'</p>';
     root.innerHTML=crumb('home','Chọn chủ đề khác',esc(nm(topic)))+
       '<div class="fl-top"><span>Còn '+q.length+' thẻ</span><span class="bar"><i style="width:'+(total-q.length)/total*100+'%"></i></span><span>nhớ '+ok+'/'+total+'</span></div>'+
-      '<div class="flash'+(flip?' flip':'')+'" data-a="flip"><small>'+esc(c.t)+'</small><div>'+(flip?back:front)+'</div>'+(flip?'':'<span class="fl-tip">Bấm vào thẻ để xem nghĩa</span>')+'</div>'+
+      '<div class="flash'+(flip?' flip':'')+'" data-a="flip"><small>'+esc(c.t)+'</small><div>'+(flip?back:front)+'</div>'+(flip?swipeTip():'<span class="fl-tip">Bấm vào thẻ để xem nghĩa</span>')+'</div>'+
       '<div class="fl-btns">'+(flip?'<button type="button" class="btn gh no" data-a="no">Chưa nhớ <kbd>1</kbd></button><button type="button" class="btn yes" data-a="yes">Nhớ rồi <kbd>2</kbd></button>':
         '<button type="button" class="btn" data-a="flip">Lật thẻ <kbd>Space</kbd></button>')+'</div><div class="row center">'+seg()+'</div>';
     if((mode==='au'&&!flip)||(mode==='ve'&&flip))Say.say(c.w,$('.say.big',root))}
@@ -184,6 +184,7 @@ const Flash=(()=>{
     const c=q.shift(),s=LS.get('fcs',{});if(good){ok++;if(!miss.has(c.w))s[c.w]=Math.min(3,(s[c.w]||0)+1)}else{s[c.w]=0;miss.add(c.w);q.splice(Math.min(4,q.length),0,c)}
     LS.set('fcs',s);flip=false;draw();if(!q.length)changed()}
   const doFlip=()=>{flip=!flip;draw()};
+  swipeCard(root,'.flash.flip',rate);
   root.addEventListener('click',async e=>{
     if(e.target.closest('[data-en]'))return;const b=e.target.closest('[data-k],[data-m],[data-a]');if(!b)return;
     if(b.dataset.m){mode=b.dataset.m;LS.set('fcmode',mode);flip=false;on?draw():home();return}

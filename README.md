@@ -17,6 +17,14 @@ thẻ nhớ, bài tập có giải thích từng câu, trò chơi **Chuỗi từ
 Bấm `Ctrl K` (hoặc nút kính lúp) để tìm bài, từ vựng của cả bốn thứ tiếng. Mục **Cài đặt** có ba màu nền (tối, sáng, giấy),
 cỡ chữ, giọng và tốc độ đọc.
 
+## Trên điện thoại
+
+- Thẻ nhớ: chạm để lật, vuốt phải là nhớ rồi, vuốt trái là chưa nhớ
+- Làm bài: lời giải và nút Câu tiếp hiện ở đáy màn, lỡ tải lại trang vẫn làm tiếp đúng câu
+- Thêm ra màn hình chính để mở như một ứng dụng. iPhone: trong Safari bấm Chia sẻ, chọn Thêm vào MH chính. Android: menu của Chrome, chọn Thêm vào màn hình chính
+
+Trên iPhone, ứng dụng ở màn hình chính lưu tiến độ riêng với Safari: tải bản sao lưu ở Safari rồi nạp vào ứng dụng nếu muốn mang tiến độ sang.
+
 ## Tiến độ học
 
 Lưu trong trình duyệt của người dùng (localStorage), không gửi lên máy chủ. Mục **Cài đặt** có nút **Tải bản sao lưu**
@@ -27,8 +35,9 @@ và **Nạp bản sao lưu** để giữ lại hoặc chuyển sang máy khác.
 | Chỗ | Nội dung |
 | --- | --- |
 | `index.html` | khung trang và nội dung các mục tiếng Anh |
-| `css/` | màu, chữ, bố cục |
+| `css/` | màu, chữ, bố cục; `phone.css` chỉ dùng cho màn hẹp và máy cảm ứng |
 | `js/` | phần chạy: điều hướng, bài tập, thẻ nhớ, trò chơi, tìm kiếm, từng thứ tiếng |
+| `manifest.webmanifest`, `img/` | tên và biểu tượng khi thêm ra màn hình chính |
 | `data/` | ngữ pháp tiếng Anh, hình minh hoạ, nét chữ Hán và kana (nét chữ chỉ tải khi mở phần viết) |
 
 Trang gồm nhiều file nên khi tải về máy thì giữ nguyên cả thư mục, rồi mở `index.html`.

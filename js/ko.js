@@ -1377,7 +1377,7 @@ const head=(t,sub)=>`<div class="top"><h1>${t.replace(/[\u3040-\u30ff\u3400-\u9f
 const cssv=n=>getComputedStyle(sec).getPropertyValue(n).trim()||'#888';
 
 /* ---------- bảng tô chữ ---------- */
-function traceHTML(ch){return `<div class="writer-box"><div class="tzg kbox" id="kbox"><span class="ghost">${esc(ch)}</span><canvas></canvas></div><div class="hw-status">Tô theo chữ mờ: nét ngang từ trái sang phải, nét dọc từ trên xuống, bên trái trước, bên trên trước.</div><div class="row center"><button type="button" class="btn gh sm" id="k-clear">Xoá nét tô</button>${playBtn(jamoSay(ch)===ch?ch:jamoSay(ch),ch)}</div></div>`}
+function traceHTML(ch){return `<div class="writer-box"><div class="tzg kbox" id="kbox"><span class="ghost">${esc(ch)}</span><canvas></canvas></div><div class="hw-status">Tô theo chữ mờ<span class="pc">: nét ngang từ trái sang phải, nét dọc từ trên xuống, bên trái trước, bên trên trước.</span></div><div class="row center"><button type="button" class="btn gh sm" id="k-clear">Xoá nét tô</button>${playBtn(jamoSay(ch)===ch?ch:jamoSay(ch),ch)}</div></div>`}
 function mountTrace(){
   const box=main.querySelector('#kbox');if(!box)return;const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
   const size=()=>{const r=box.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)};size();
@@ -1426,7 +1426,7 @@ function vHangul(){
   const cell=j=>`<button class="kc" data-j="${j}" aria-pressed="${j===hSel}"><span class="kod">${j}</span><small>${esc(JAMO_ROM[j]||'')}</small></button>`;
   const [l,v,t]=bl;const syl=compose(l,v,t);
   main.innerHTML=`<div class="view">
-  ${head('Bảng chữ Hangul 한글','Bấm vào chữ để nghe, xem cách đọc cho người Việt (khung bên phải) và tập tô. Mỗi âm tiết là một khối gồm phụ âm đầu + nguyên âm (+ phụ âm cuối). Phụ âm ㅇ đứng đầu thì câm, đứng cuối đọc “ng”.')}
+  ${head('Bảng chữ Hangul 한글','Bấm vào chữ để nghe, xem cách đọc cho người Việt <span class="pc">(khung bên phải) </span>và tập tô.<span class="ph"> Khi tô: nét ngang từ trái sang phải, nét dọc từ trên xuống, bên trái trước, bên trên trước.</span> Mỗi âm tiết là một khối gồm phụ âm đầu + nguyên âm (+ phụ âm cuối). Phụ âm ㅇ đứng đầu thì câm, đứng cuối đọc “ng”.')}
   <div class="zrow"><button type="button" class="btn" id="h-quiz">Luyện đọc chữ cái</button><button type="button" class="btn gh" id="h-quiz2">Luyện đọc âm tiết</button></div>
   <div class="kana-wrap"><div class="blk">
     <h2>Phụ âm cơ bản (14)</h2><div class="jgrid">${'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('').map(cell).join('')}</div>
@@ -1525,8 +1525,8 @@ function card(){
   const w=fQueue[0];let front=`<div class="big">${esc(w.w)}</div>`;
   if(fMode==='vk'&&!fFlip)front=`<div class="front-vi">${esc(w.vi)}</div>`;
   if(fMode==='au'&&!fFlip)front=`<button class="play big" data-say="${esc(w.w)}" aria-label="Nghe lại">${BIGPLAY}</button><span class="muted">Nghe rồi nhớ lại nghĩa</span>`;
-  el.innerHTML=`<div class="fc"><div class="progress"><span>Còn ${fQueue.length} thẻ · đã nhớ ${fKnown}/${fTotal}</span><span>${FDECKS.find(d=>d.id===fDeck).name}</span></div>${front}
-    ${fFlip?`<div class="answer"><div class="zrow center">${SET.rom?`<span class="rom">${esc(roman(w.w))}</span>`:''}${playBtn(w.w)}</div>${w.hj!=='—'?`<span class="hv">${SET.hanja?esc(w.hj)+' · ':''}${esc(w.hv)}</span>`:''}<span class="vi">${esc(w.vi)}</span></div><div class="fl-btns"><button type="button" class="btn gh no" data-g="1">Chưa nhớ <kbd>1</kbd></button><button type="button" class="btn yes" data-g="2">Nhớ rồi <kbd>2</kbd></button></div>`:`<button type="button" class="btn" id="f-flip">Lật thẻ <kbd>Space</kbd></button>`}</div>`;
+  el.innerHTML=`<div class="fc${fFlip?" flip":""}"><div class="progress"><span>Còn ${fQueue.length} thẻ · đã nhớ ${fKnown}/${fTotal}</span><span>${FDECKS.find(d=>d.id===fDeck).name}</span></div>${front}
+    ${fFlip?`<div class="answer"><div class="zrow center">${SET.rom?`<span class="rom">${esc(roman(w.w))}</span>`:''}${playBtn(w.w)}</div>${w.hj!=='—'?`<span class="hv">${SET.hanja?esc(w.hj)+' · ':''}${esc(w.hv)}</span>`:''}<span class="vi">${esc(w.vi)}</span></div><div class="fl-btns"><button type="button" class="btn gh no" data-g="1">Chưa nhớ <kbd>1</kbd></button><button type="button" class="btn yes" data-g="2">Nhớ rồi <kbd>2</kbd></button></div>${swipeTip()}`:`<button type="button" class="btn" id="f-flip">Lật thẻ <kbd>Space</kbd></button>`}</div>`;
   const fl=el.querySelector('#f-flip');if(fl)fl.onclick=flip;
   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>rate(+b.dataset.g));
   if(fMode==='au'&&!fFlip)speak(w.w);
@@ -1564,7 +1564,7 @@ function vDialog(){
   main.innerHTML=`<div class="view">
   ${head('Hội thoại 대화',`${KDIALOGS.length} tình huống đời sống và công sở. Cách luyện: nghe cả bài, bật “Nói nhại” (có khoảng dừng để bạn nói theo), rồi tắt phiên âm và nghĩa để tự đọc.`)}
   <div class="dlg-list" id="d-list">${KDIALOGS.map((x,i)=>`<button aria-pressed="${i===dIdx}" data-i="${i}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
-  <div class="toolbar"><button type="button" class="btn" id="d-all">${icon('play')}Nghe cả bài</button><button type="button" class="btn gh" id="d-shadow">${icon('mic')}Nói nhại</button><button type="button" class="btn gh" id="d-stop">Dừng</button>
+  <div class="toolbar"><div class="d-play"><button type="button" class="btn" id="d-all">${icon('play')}Nghe cả bài</button><button type="button" class="btn gh" id="d-shadow">${icon('mic')}Nói nhại</button><button type="button" class="btn gh" id="d-stop">Dừng</button></div>
     <span class="zrow d-opt"><label class="check" for="kd-rom"><input id="kd-rom" type="checkbox" ${dRom?'checked':''}> Phiên âm</label><label class="check" for="kd-vi"><input id="kd-vi" type="checkbox" ${dVi?'checked':''}> Nghĩa</label></span></div>
   <div class="lines ${dRom?'':'hide-rom'} ${dVi?'':'hide-vi'}" id="d-lines">${d.l.map((l,i)=>`<div class="line ${sp.indexOf(l[0])%2?'b':''}" data-li="${i}"><span class="who ko">${esc(l[0])}</span><div><div class="kl">${esc(l[1])}</div><div class="roml">${esc(l[2])}</div><div class="vil">${esc(l[3])}</div></div>${playBtn(l[1])}</div>`).join('')}</div></div>`;
   main.querySelector('#d-list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;dIdx=+b.dataset.i;save('didx',dIdx);stopDialog=true;try{speechSynthesis.cancel()}catch(x){}vDialog()};
@@ -1661,7 +1661,7 @@ function quizDraw(){
       main.querySelector('#o-ans').classList.add(ok?'ok':'no');
       main.querySelector('#q-ex').innerHTML=CJK.exp(ok,`<p class="exp-w">${ok?'':'Đáp án: '}<span class="ko">${esc(right)}</span>${playBtn(right)}</p>`);
       main.querySelectorAll('.tok,#o-clear,#o-check').forEach(b=>b.disabled=true);
-      main.querySelector('#o-btns').hidden=true;const nx=main.querySelector('#q-next');nx.onclick=next;nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});if(!re)speak(right);
+      main.querySelector('#o-btns').hidden=true;main.querySelector('#q-next').onclick=next;CJK.show(main);if(!re)speak(right);
     };return;
   }
   main.innerHTML=`<div class="view"><div class="quiz">${top}<div class="qprompt">${q.prompt}</div>
@@ -1673,18 +1673,18 @@ function quizDraw(){
     main.querySelectorAll('.zopt').forEach((x,k)=>{x.disabled=true;if(q.opts[k].ok)x.classList.add('right')});
     if(q.m==='fill'){const f=q.f,full=f.q.replace('___',f.o[f.a]);if(!o.ok)b.classList.add('wrong');if(!re){if(o.ok)Q.score++;else Q.wrong.push({h:full,vi:f.vi})}
       main.querySelector('#q-ex').innerHTML=CJK.exp(o.ok,`<p class="exp-w"><span class="ko">${esc(full)}</span>${playBtn(full)}</p><p class="roml">${esc(f.r||'')}</p><p>${esc(f.why||'')}</p>`);
-      const nx=main.querySelector('#q-next');nx.onclick=next;nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});if(!re)speak(full);return}
+      const nx=main.querySelector('#q-next');nx.onclick=next;CJK.show(main);if(!re)speak(full);return}
     let info;
     if(q.w){const w=q.w;info={h:w.w,r:roman(w.w),vi:w.vi,say:w.w,hv:w.hj!=='—'?(SET.hanja?w.hj+' · ':'')+w.hv:''};
       if(!re){if(!o.ok){WRONG[w.id]=(WRONG[w.id]||0)+1}else if(WRONG[w.id]){WRONG[w.id]--;if(WRONG[w.id]<=0)delete WRONG[w.id]}saveWrong()}}
     else info=q.after;
     if(!o.ok)b.classList.add('wrong');if(!re){if(o.ok)Q.score++;else Q.wrong.push({h:info.h,vi:info.vi||info.r})}
     main.querySelector('#q-ex').innerHTML=CJK.exp(o.ok,`<p class="exp-w"><span class="ko">${esc(info.h)}</span>${playBtn(info.say)}</p><p>${SET.rom||!q.w?`<span class="rom">${esc(info.r)}</span>`:''}${info.hv?` <span class="hv">${esc(info.hv)}</span>`:''}</p>${info.vi?`<p>${esc(info.vi)}</p>`:''}`);
-    const nx=main.querySelector('#q-next');nx.onclick=next;nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});
+    const nx=main.querySelector('#q-next');nx.onclick=next;CJK.show(main);
     if(!q.auto&&!re)speak(info.say);
   });
 }
-function next(){Q.i++;Q.answered=false;quizView();const r=main.getBoundingClientRect();if(r.top<0)scrollTo({top:0})}
+function next(){Q.i++;Q.answered=false;quizView();jump(0)}
 function finish(){
   const n=Q.qs.length,s=Q.score,m=Q.mode,op=Q.opt;
   const msg=s===n?'Hoàn hảo! 완벽해요!':s>=n*.8?'Rất tốt! 잘했어요!':s>=n*.5?'Khá rồi, cố thêm chút nữa. 화이팅!':'Cần ôn lại. 괜찮아요, 다시 해 봐요!';
@@ -1693,6 +1693,7 @@ function finish(){
   main.querySelector('#q-back').onclick=()=>{Q=null;vPractice()};
 }
 
+swipeCard(main,'.fc.flip',good=>rate(good?2:1));
 window.__X.ko={
   words(deck,q){if(deck&&DECKS.some(d=>d.id===deck)){wDeck=deck;save('wdeck',deck)}wQ=q||'';go('tuvung')},
   cards(deck,n){if(deck){fDeck=deck;save('fdeck',deck);fChunk=n==null?1:n;save('fchunk',fChunk)}go('the')},

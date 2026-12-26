@@ -17,6 +17,8 @@ function remark(ok,n){
 
 const Quiz=(()=>{
   const ABC='ABCDEFGH';let active=null;
+  /* bài đang làm dở của lần tải trang trước (o.keep là tên bộ): trang bị tải lại thì làm tiếp từ câu đó */
+  const KEEP='i7_quiz';let left=null;try{left=JSON.parse(sessionStorage.getItem(KEEP))}catch(e){}
   /* tách đoạn văn riêng của câu và lời thoại ra khỏi câu hỏi */
   function prep(it,shared){
     const x={...it};let q=it.q;
@@ -34,6 +36,9 @@ const Quiz=(()=>{
     if(!host)return;
     const items=o.items.map(it=>prep(it,o.passage));
     const st={i:0,ans:items.map(()=>null),all:!!LS.get('quizall',false),done:false,shown:null};
+    if(o.keep&&left&&left.k===o.keep&&left.a.length===items.length){st.ans=left.a;st.i=left.i}
+    if(o.keep)left=null;
+    const save=on=>{if(o.keep)try{on?sessionStorage.setItem(KEEP,JSON.stringify({k:o.keep,i:st.i,a:st.ans})):sessionStorage.removeItem(KEEP)}catch(e){}};
     const hide=()=>!!LS.get('hidetx',false);
     host.innerHTML='<div class="qz"><div class="qz-h"></div><div class="qz-b"><div class="qz-p psg" hidden></div><div class="qz-q"></div></div></div>';
     const root=host.firstChild,H=$('.qz-h',root),P=$('.qz-p',root),Q=$('.qz-q',root);
@@ -61,9 +66,9 @@ const Quiz=(()=>{
       let h='<div class="q" data-i="'+i+'">'+(st.all?'<p class="qn">Câu '+(i+1)+'</p>':'')+audioHTML(it)+'<div class="qs">'+it.q+'</div>';
       if(it.o)h+='<div class="opts">'+it.o.map((t,j)=>'<button type="button" class="opt'+(a?j===it.a?' ok':j===a.j?' no':' off':'')+'" data-j="'+j+'"'+(a?' disabled':'')+'><i>'+ABC[j]+'</i><span>'+t+'</span></button>').join('')+'</div>';
       else h+='<form class="ti">'+(it.say!==false&&Say.ok?'<button type="button" class="say" data-en="'+esc(it.a)+'" aria-label="Nghe từ cần gõ">'+icon('volume')+'</button>':'')+
-        '<input lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ đáp án" aria-label="Đáp án câu '+(i+1)+'"'+(a?' disabled value="'+esc(a.v)+'"':'')+'>'+
+        '<input lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Gõ đáp án" aria-label="Đáp án câu '+(i+1)+'"'+(a?' disabled value="'+esc(a.v)+'"':'')+'>'+
         (a?'':'<button class="btn">Kiểm tra</button>')+'</form>';
-      return h+fb(it,a)+'</div>'}
+      return h+(st.all?fb(it,a):'')+'</div>'}
 
     function draw(focus){
       header();root.classList.toggle('all',st.all);
@@ -75,8 +80,9 @@ const Quiz=(()=>{
         const it=items[st.i],a=st.ans[st.i];
         if(it.p!==st.shown){P.innerHTML=it.p||'';P.hidden=!it.p;st.shown=it.p}
         const left=items.length-nDone();
-        Q.innerHTML=qHTML(st.i)+'<div class="qz-f">'+(a?'<button type="button" class="btn" data-a="next">'+(left?'Câu tiếp':'Xem kết quả')+icon('next')+'</button>'
-          :left>1?'<button type="button" class="lk" data-a="skip">Để câu này lại sau</button>':'')+'</div>'}
+        /* điện thoại: khung .qz-s dính ở đáy màn */
+        Q.innerHTML=qHTML(st.i)+'<div class="qz-s'+(a?' on '+(a.ok?'ok':'no'):'')+'">'+fb(it,a)+'<div class="qz-f">'+(a?'<button type="button" class="btn" data-a="next">'+(left?'Câu tiếp':'Xem kết quả')+icon('next')+'</button>'
+          :left>1?'<button type="button" class="lk" data-a="skip">Để câu này lại sau</button>':'')+'</div></div>'}
       root.classList.toggle('has-p',!P.hidden);
       if(focus){const f=$('.qz-f [data-a="next"]',Q)||$('.ti input:not(:disabled)',Q);if(f)f.focus({preventScroll:true})}}
 
@@ -93,17 +99,17 @@ const Quiz=(()=>{
       if(st.ans[i])return;const it=items[i];
       const ok=it.o?v===it.a:norm(v).trim()===norm(it.a).trim();
       st.ans[i]=it.o?{j:v,ok}:{v,ok};
-      const bank=it.bank||o.bank;if(bank)scoreAdd(bank,ok);
+      const bank=it.bank||o.bank;if(bank)scoreAdd(bank,ok);save(nDone()<items.length);
       if(st.all){ /* chỉ vẽ lại câu vừa làm để không nhảy trang */
         const el=$('.q[data-i="'+i+'"]',Q);el.outerHTML=qHTML(i);header();
         if(nDone()===items.length){Q.insertAdjacentHTML('beforeend',result());finish()}}
-      else draw(true)}
+      else{draw(true);if(PHONE.matches)settle($('.opts,.ti',Q),$('.qz-s',Q))}}
     function finish(){if(o.onDone)o.onDone(nOk(),items.length,items.filter((it,i)=>!st.ans[i].ok))}
     function next(){
       Say.stop();
       let k=-1;for(let d=1;d<=items.length;d++){const j=(st.i+d)%items.length;if(!st.ans[j]){k=j;break}}
-      if(k<0){st.done=true;finish()}else st.i=k;
-      draw(true);const r=root.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.7)root.scrollIntoView({block:'start'})}
+      if(k<0){st.done=true;finish()}else{st.i=k;save(true)}
+      draw(true);const y=root.getBoundingClientRect().top,bar=$('#topbar').getBoundingClientRect().bottom;jump(scrollY+(y<bar-2||y>innerHeight*.7?y-bar-(document.body.classList.contains('focus')?0:16):0))}
 
     root.addEventListener('click',e=>{
       active=me;

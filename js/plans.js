@@ -238,10 +238,12 @@ function bar(l,k,after){
     '<button type="button" class="btn gh sm" data-b="back">'+icon('route')+'<span class="lg">Về lộ trình</span></button><button type="button" class="ib" data-b="x" aria-label="Ẩn thanh này">'+icon('x')+'</button>';
   tb.hidden=false}
 const hide=()=>{tb.hidden=true;cur=null};
+/* số tuần của việc đang làm (0 = không có) · quay về đúng việc đó trong lộ trình */
+const doing=()=>cur?split(cur.k)[0]+1:0,back=()=>{const {l,k}=cur;Nav.open(page(l));reveal($('#s-'+(l==='en'?'plan':l)+' .task[data-k="'+k+'"]'))};
 tb.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||!cur)return;const {l,k}=cur,a=b.dataset.b;
   if(a==='x')hide();
   else if(a==='go')run(l,k,0);
-  else if(a==='back'){Nav.open(page(l));reveal($('#s-'+(l==='en'?'plan':l)+' .task[data-k="'+k+'"]'))}
+  else if(a==='back')back();
   else if(a==='ok'){set(l,k,true);const n=stat(l).next;if(n)bar(l,n,true);else{hide();toast('Xong cả lộ trình.')}}});
 document.addEventListener('nav',e=>{const {route,lang}=e.detail;if(cur&&(lang!==cur.l||route===lang||route===page(lang)))hide();
   if(route===page(lang)){const h=$('#s-'+(lang==='en'?'plan':lang)+' .plan-host');if(h&&!h.firstChild)mount(h);else if(h)refresh(lang)}});
@@ -255,5 +257,5 @@ window.cpCheck=l=>{const bad=[],sec=$('#s-'+l);W[l].forEach((w,i)=>w.x.forEach((
   const ok=p.k==='v'?!p.txt||findText(sec,p.txt):p.k==='g'?$$('.gram>details',sec)[p.i]:p.k==='gf'?$('[data-gfill="'+p.i+'"]',sec):
     p.k==='q'?$('[data-mode="'+p.mode+'"]',sec)&&(!p.deck||$('[data-d="'+p.deck+'"]',sec)):p.k==='dl'?$('#d-list [data-i="'+p.i+'"]',sec):p.k==='b'?$(p.sel,sec):$('[data-d="'+p.deck+'"]',sec);
   if(!ok)bad.push((i+1)+'.'+(j+1)+' '+s)})));return bad};
-return{W,stat,week,go,run,parse,page,mount}})();
+return{W,stat,week,go,run,parse,page,mount,doing,back}})();
 window.Plans=Plans;

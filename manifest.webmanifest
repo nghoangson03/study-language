@@ -1,0 +1,78 @@
+{
+ "name": "Học Ngoại Ngữ: Anh, Trung, Nhật, Hàn",
+ "short_name": "Học Ngoại Ngữ",
+ "description": "Tự học tiếng Anh IELTS, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK.",
+ "lang": "vi",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#141a18",
+ "theme_color": "#141a18",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Tiếng Anh",
+   "url": "./#en",
+   "icons": [
+    {
+     "src": "img/go-en.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Tiếng Trung",
+   "url": "./#zh",
+   "icons": [
+    {
+     "src": "img/go-zh.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Tiếng Nhật",
+   "url": "./#jp",
+   "icons": [
+    {
+     "src": "img/go-jp.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Tiếng Hàn",
+   "url": "./#ko",
+   "icons": [
+    {
+     "src": "img/go-ko.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

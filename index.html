@@ -2,43 +2,48 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Học Ngoại Ngữ · Anh · Trung · Nhật · Hàn</title>
 <meta name="description" content="Tự học tiếng Anh IELTS, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK: lộ trình theo tuần, bài học, bài tập có giải thích, thẻ nhớ và trò chơi từ vựng.">
 <meta name="theme-color" content="#141a18">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Học Ngoại Ngữ">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script>
 /* đặt màu và cỡ chữ trước khi vẽ để trang không nháy */
 (function(){var d=document.documentElement;function g(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
-var t=g('i7_theme','dark');if(t==='light'||t==='paper')d.dataset.theme=t;d.style.setProperty('--zoom',g('i7_zoom',1))})();
+var t=g('i7_theme','dark');if(t==='light'||t==='paper')d.dataset.theme=t;d.style.setProperty('--zoom',g('i7_zoom',1));
+/* thông tin để thêm trang ra màn hình chính; mở từ file trên máy thì không dùng được nên bỏ qua */
+if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}})();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3f9e'/%3E%3Crect x='11' y='11' width='42' height='42' rx='3' fill='%23fbfaf4'/%3E%3Cg stroke='%23c9574a' stroke-width='1.5' stroke-dasharray='3 2.5'%3E%3Cpath d='M32 11v42M11 32h42'/%3E%3C/g%3E%3Cpath d='M21 45 31 18h3l10 27M25 36h15' fill='none' stroke='%23212c5e' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Playwrite+VN:wght@100..400&display=swap">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=2d10ebff">
-<link rel="stylesheet" href="css/shell.css?v=a27ac02d">
-<link rel="stylesheet" href="css/study.css?v=30f822e2">
-<link rel="stylesheet" href="css/cjk.css?v=a30d3450">
-<script defer src="js/core.js?v=b8fe1355"></script>
+<link rel="stylesheet" href="css/base.css?v=e70ef907">
+<link rel="stylesheet" href="css/shell.css?v=59734ba0">
+<link rel="stylesheet" href="css/study.css?v=e35a0956">
+<link rel="stylesheet" href="css/cjk.css?v=07b4db0d">
+<link rel="stylesheet" href="css/phone.css?v=4b70e70e" media="(max-width:1099px),(hover:none)">
+<script defer src="js/core.js?v=211c7d46"></script>
 <script defer src="js/en-data.js?v=5736e0fc"></script>
-<script defer src="js/quiz.js?v=f5a938a3"></script>
-<script defer src="js/en.js?v=607fda46"></script>
-<script defer src="js/cjk-kit.js?v=fe93e078"></script>
+<script defer src="js/quiz.js?v=e219a758"></script>
+<script defer src="js/en.js?v=378cc96a"></script>
+<script defer src="js/cjk-kit.js?v=65085087"></script>
 <script defer src="data/figures-zh.js?v=acc5ef76"></script>
 <script defer src="data/figures-jp.js?v=f944c023"></script>
 <script defer src="data/figures-ko.js?v=8f6b8558"></script>
-<script defer src="js/zh.js?v=9f852cc3"></script>
-<script defer src="js/jp.js?v=290c4d5b"></script>
-<script defer src="js/ko.js?v=75271aa1"></script>
+<script defer src="js/zh.js?v=d966dddb"></script>
+<script defer src="js/jp.js?v=72c96e39"></script>
+<script defer src="js/ko.js?v=a4606656"></script>
 <script defer src="data/grammar-en.js?v=519aecf7"></script>
-<script defer src="js/grammar.js?v=4697af78"></script>
+<script defer src="js/grammar.js?v=0bf177e3"></script>
 <script defer src="js/resources.js?v=29ed5aad"></script>
-<script defer src="js/plans.js?v=40356238"></script>
-<script defer src="js/game.js?v=a0bda44f"></script>
-<script defer src="js/hub.js?v=94d97e8f"></script>
-<script defer src="js/search.js?v=d49b0396"></script>
-<script defer src="js/settings.js?v=74f6b372"></script>
-<script defer src="js/app.js?v=2b105e68"></script>
+<script defer src="js/plans.js?v=62a787d6"></script>
+<script defer src="js/game.js?v=e384965f"></script>
+<script defer src="js/hub.js?v=315ad20c"></script>
+<script defer src="js/search.js?v=0b5fa69d"></script>
+<script defer src="js/settings.js?v=95abc1e1"></script>
+<script defer src="js/app.js?v=c1f3fce0"></script>
 </head>
 <body data-lang="en">
 <a class="skip" href="#main">Tới nội dung chính</a>
@@ -103,6 +108,7 @@ var t=g('i7_theme','dark');if(t==='light'||t==='paper')d.dataset.theme=t;d.style
 
 <!-- thanh trên: điện thoại và máy tính bảng -->
 <header id="topbar">
+  <button type="button" class="ib" id="tb-back" hidden><svg class="i"><use href="#i-back"/></svg></button>
   <button type="button" id="tb-menu" aria-label="Mở mục lục và đổi thứ tiếng" aria-expanded="false" aria-controls="nav"><span class="cell"></span></button>
   <div class="tb-t"><small id="tb-sub"></small><b id="tb-title"></b></div>
   <button type="button" class="ib" data-ui="search" aria-label="Tìm bài học, từ vựng"><svg class="i"><use href="#i-search"/></svg></button>
@@ -709,7 +715,7 @@ var t=g('i7_theme','dark');if(t==='light'||t==='paper')d.dataset.theme=t;d.style
   <div class="pad">
     <div class="pad-bar">
       <select id="wtTask" aria-label="Loại bài"><option value="2">Task 2&nbsp;· 40 phút&nbsp;· 250 từ</option><option value="1">Task 1&nbsp;· 20 phút&nbsp;· 150 từ</option></select>
-      <button type="button" class="btn gh sm" id="wtPrompt"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>Đề ngẫu nhiên</button>
+      <button type="button" class="btn gh sm" id="wtPrompt"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span class="pc">Đề ngẫu nhiên</span><span class="ph">Ra đề</span></button>
       <span class="sp"></span>
       <span class="timer" id="wtClock">40:00</span>
       <button type="button" class="btn sm" id="wtStart"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Bấm giờ</button>

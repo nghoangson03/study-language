@@ -128,11 +128,27 @@ function start(onlyIds){
   if(L==='jp')pool=pool.filter(x=>x.read);if(L==='ko'&&mode==='ko2r')pool=pool.filter(x=>x.rom);
   if(!pool.length){startScreen();return}
   ov.dataset.lang=L;G={L,mode,deck,pool,used:new Set(),chain:[],lives:3,streak:0,maxStreak:0,score:0,ok:0,miss:[],cur:null,t:null,left:0,hintN:0,state:'ask',retry:false,review:!!onlyIds,of:pool.length};
-  markDay();next()}
+  markDay();board();next()}
 const hud=()=>'<div class="gm-hud"><span class="gm-lives" role="img" aria-label="Còn '+G.lives+' tim">'+[0,1,2].map(i=>icon('heart',i<G.lives?'':'off')).join('')+'</span>'+
   '<span class="gm-streak'+(G.streak>=5?' hot':'')+'">'+icon('flame')+'<b>'+G.streak+'</b> chuỗi</span><span class="gm-score"><b>'+G.score+'</b> điểm</span>'+X_BTN('quit','Dừng lượt chơi')+'</div>';
 /* chuỗi từ đã nối: mỗi từ đúng là một mắt xích, sai thì chuỗi đứt */
 const chain=()=>'<div class="gm-chain" aria-hidden="true">'+G.chain.slice(-12).map((w,i,a)=>'<span class="'+FONT[G.L]+(i===a.length-1?' new':'')+'">'+esc(w)+'</span>').join('')+'</div>';
+/* màn chơi dựng một lần rồi chỉ thay nội dung: ô gõ còn nguyên nên bàn phím điện thoại không đóng mở sau mỗi từ */
+function board(){
+  ov.innerHTML='<div class="gm-box gm-play">'+hud()+'<div class="gm-time"'+(S.timer?'':' hidden')+'><i></i></div>'+chain()+'<div class="gm-card"></div>'+
+    '<form class="gm-form" autocomplete="off"><input id="gm-in" class="'+(G.L!=='en'&&G.mode!=='ko2r'?FONT[G.L]:'')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="'+(TOUCH?'Gõ đáp án':'Gõ đáp án rồi Enter')+'" aria-label="Đáp án">'+
+    '<button class="btn" type="submit"><span>Trả lời</span><span class="gm-nx">Tiếp</span></button></form>'+
+    '<div class="gm-btns"><button type="button" class="btn gh sm" data-a="hint">'+icon('bulb')+'Gợi ý</button><button type="button" class="btn gh sm" data-a="hear">'+icon('volume')+'Nghe</button><button type="button" class="btn gh sm" data-a="skip">Bỏ qua</button></div>'+
+    '<div class="gm-fb" aria-live="polite"></div></div>';
+  const inp=$('#gm-in',ov);
+  /* đã trả lời: ô gõ vẫn giữ con trỏ nhưng không sửa được nữa */
+  inp.addEventListener('beforeinput',e=>{if(G&&G.state!=='ask')e.preventDefault()});
+  inp.addEventListener('input',()=>{if(G&&G.state!=='ask')inp.value=G.typed});
+  $('.gm-form',ov).onsubmit=e=>{e.preventDefault();submit()}}
+/* thanh đếm giờ: chạy từ số giây còn lại về 0 */
+function drain(){const b=$('.gm-time i',ov);if(!b)return;b.style.transition='none';b.style.transform='scaleX('+G.left/20+')';b.getBoundingClientRect();b.style.transition='transform '+G.left+'s linear';b.style.transform='scaleX(0)'}
+/* rời trang giữa chừng (khoá máy, có cuộc gọi) thì đồng hồ dừng, quay lại mới chạy tiếp */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.state==='ask'&&S.timer)drain()});
 function next(){
   clearInterval(G.t);
   if(!G.pool.length){over(true);return}
@@ -141,33 +157,28 @@ function next(){
   /* cùng nghĩa tiếng Việt → từ nào cũng tính đúng */
   if(/^vi2/.test(G.mode)){G.all=G.all||DATA[G.L].items();G.all.forEach(x=>{if(x.id!==it.id&&x.vi===it.vi)t.accept=t.accept.concat(task(G.L,G.mode,x).accept)})}
   const mult=1+Math.floor(G.streak/5);
-  ov.innerHTML='<div class="gm-box gm-play">'+hud()+'<div class="gm-time"'+(S.timer?'':' hidden')+'><i></i></div>'+chain()+
-    '<div class="gm-card">'+(t.listen?'<button type="button" class="gm-hear" data-a="hear" aria-label="Nghe lại">'+icon('volume')+'</button>':
+  $('.gm-play',ov).classList.remove('done');$('.gm-chain',ov).outerHTML=chain();const ch=$('.gm-chain',ov);ch.scrollLeft=ch.scrollWidth;
+  $('.gm-card',ov).innerHTML=(t.listen?'<button type="button" class="gm-hear" data-a="hear" aria-label="Nghe lại">'+icon('volume')+'</button>':
       '<div class="gm-prompt '+(t.big?'big '+FONT[G.L]:'')+(t.big&&t.prompt.length>4?' long':'')+'">'+esc(t.prompt)+'</div>')+
-      (t.sub?'<p class="gm-sub">'+esc(t.sub)+'</p>':'')+(mult>1?'<span class="gm-mult">điểm nhân '+mult+'</span>':'')+'</div>'+
-    '<form class="gm-form" autocomplete="off"><input id="gm-in" class="'+(G.L!=='en'&&G.mode!=='ko2r'?FONT[G.L]:'')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Gõ đáp án rồi Enter" aria-label="Đáp án">'+
-    '<button class="btn" type="submit">Trả lời</button></form>'+
-    '<div class="gm-btns"><button type="button" class="btn gh sm" data-a="hint">'+icon('bulb')+'Gợi ý</button>'+(t.listen?'':'<button type="button" class="btn gh sm" data-a="hear">'+icon('volume')+'Nghe</button>')+'<button type="button" class="btn gh sm" data-a="skip">Bỏ qua</button></div>'+
-    '<div class="gm-fb" aria-live="polite"></div></div>';
-  const ch=$('.gm-chain',ov);ch.scrollLeft=ch.scrollWidth;
-  const inp=$('#gm-in',ov);setTimeout(()=>inp.focus(),30);
-  $('.gm-form',ov).onsubmit=e=>{e.preventDefault();submit()};
+      (t.sub?'<p class="gm-sub">'+esc(t.sub)+'</p>':'')+(mult>1?'<span class="gm-mult">điểm nhân '+mult+'</span>':'');
+  $('.gm-btns [data-a="hear"]',ov).hidden=!!t.listen;
+  const fb=$('.gm-fb',ov);fb.className='gm-fb';fb.innerHTML='';
+  const inp=$('#gm-in',ov);inp.value='';inp.focus({preventScroll:true});
   if(t.listen)setTimeout(()=>speak(it.say,it.sayL),250);
-  if(S.timer){G.left=20;const bar=$('.gm-time i',ov);bar.style.transition='none';bar.style.transform='scaleX(1)';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='transform 20s linear';bar.style.transform='scaleX(0)'}));
-    const me=G,cur=G.cur;const id=setInterval(()=>{if(G!==me||me.cur!==cur||me.state!=='ask'||!ov.open){clearInterval(id);return}
+  if(S.timer){G.left=20;$('.gm-time',ov).classList.remove('low');drain();
+    const me=G,cur=G.cur;const id=setInterval(()=>{if(G!==me||me.cur!==cur||me.state!=='ask'||!ov.open){clearInterval(id);return}if(document.hidden)return;
       me.left--;const tb=$('.gm-time',ov);if(tb&&me.left<=5)tb.classList.add('low');if(me.left<=0){clearInterval(id);fail('Hết giờ.')}},1000);G.t=id}}
 function answer(){const it=G.cur,L=G.L;
   const read=L==='zh'?it.read:L==='jp'?(it.read!==it.word?it.read+' · ':'')+it.rom:L==='ko'?it.rom:'';
   return '<div class="gm-ans"><b class="'+(FONT[L]||'eng')+'">'+esc(it.word)+'</b>'+(read?'<span>'+esc(read)+'</span>':'')+
     (it.hv&&it.hv!=='—'?'<span class="hv">'+esc(it.hv)+'</span>':'')+'<em>'+esc(it.vi)+'</em>'+(it.ex?'<small class="eng">'+esc(it.ex)+'</small>':'')+'</div>'}
 function submit(){
-  if(G.state!=='ask'){if(G.state==='wrong'||G.state==='ok')next();return}
+  if(G.state!=='ask'){if(G.state==='over')over();else if(G.state==='wrong'||G.state==='ok')next();return}
   const inp=$('#gm-in',ov),r=check(G.task,inp.value),fb=$('.gm-fb',ov);
   if(r==='empty'){inp.focus();return}
   if(r==='near'&&!G.retry){G.retry=true;sound('near');fb.className='gm-fb near';fb.innerHTML='<p>Gần đúng, chỉ sai một chữ cái. Sửa lại rồi trả lời tiếp.</p>';inp.select();return}
   if(r==='ok')win();else fail('Chưa đúng.')}
-function lock(){$('#gm-in',ov).disabled=true;$('.gm-form .btn',ov).disabled=true;$('.gm-btns',ov).hidden=true;$('.gm-time i',ov).style.transition='none'}
+function lock(){G.typed=$('#gm-in',ov).value;$('.gm-play',ov).classList.add('done');const b=$('.gm-time i',ov);b.style.transform=getComputedStyle(b).transform;b.style.transition='none'}
 function win(){
   clearInterval(G.t);G.state='ok';const it=G.cur;S.seen[it.id]=1;if(S.wrong[it.id])S.wrong[it.id]=Math.max(0,S.wrong[it.id]-1);
   G.streak++;G.ok++;G.maxStreak=Math.max(G.maxStreak,G.streak);G.chain.push(it.word);if(G.review)G.pool=G.pool.filter(x=>x.id!==it.id);
@@ -184,8 +195,8 @@ function fail(msg){
   const fb=$('.gm-fb',ov);fb.className='gm-fb no';
   fb.innerHTML='<p>'+icon('x')+esc(msg)+' <span>Đáp án:</span></p>'+answer()+'<button type="button" class="btn" data-a="'+(G.lives>0?'next':'over')+'">'+(G.lives>0?'Từ tiếp theo':'Xem kết quả')+'</button>';
   $('.gm-chain',ov).classList.add('cut');G.chain=[];$('.gm-hud',ov).outerHTML=hud();
-  setTimeout(()=>{const b=$('.gm-fb .btn',ov);if(b)b.focus()},60);
-  if(G.lives<=0)G.state='over'}
+  setTimeout(()=>{const b=$('.gm-fb .btn',ov);if(b)b.focus()},60); /* điện thoại ẩn nút này, con trỏ ở lại ô gõ */
+  if(G.lives<=0){G.state='over';$('.gm-nx',ov).textContent='Kết quả'}}
 function over(cleared){
   clearInterval(G.t);G.state='done';const k=G.L+':'+G.mode,b=S.best[k]||{streak:0,score:0},rec=!G.review&&(G.maxStreak>b.streak||G.score>b.score);
   if(!G.review)S.best[k]={streak:Math.max(b.streak,G.maxStreak),score:Math.max(b.score,G.score)};save();
@@ -219,11 +230,13 @@ ov.addEventListener('click',e=>{
   else if(a==='wrong')start(wrongIds(lang(),DATA[lang()].items()));
   else if(a==='review')start(G.missIds);else if(a==='next')next();else if(a==='over')over();
   else if(a==='quit'){if(G&&G.ok+G.miss.length>0){G.lives=0;over()}else{if(G)clearInterval(G.t);G=null;startScreen()}}
-  else if(a==='hear'){if(G&&G.cur){const v=S.voice;S.voice=true;speak(G.cur.say,G.cur.sayL);S.voice=v;const i=$('#gm-in',ov);if(i&&!i.disabled)i.focus()}}
+  else if(a==='hear'){if(G&&G.cur){const v=S.voice;S.voice=true;speak(G.cur.say,G.cur.sayL);S.voice=v;const i=$('#gm-in',ov);if(i)i.focus({preventScroll:true})}}
   else if(a==='skip'){if(G&&G.state==='ask')fail('Bỏ qua.')}
   else if(a==='hint'){if(!G||G.state!=='ask')return;const h=G.task.hint;G.hintN++;const inp=$('#gm-in',ov);
     const show=h.slice(0,Math.min(h.length-1,G.hintN*Math.max(1,Math.ceil(h.length/5))));
     $('.gm-fb',ov).className='gm-fb hint';$('.gm-fb',ov).innerHTML='<p>Bắt đầu bằng <b class="'+(G.L==='en'?'eng':FONT[G.L])+'">'+esc(show)+'…</b> <span>Dùng gợi ý thì từ này được ít điểm hơn.</span></p>';inp.focus()}});
+/* cảm ứng: chạm nút không cướp con trỏ của ô gõ, bàn phím đứng yên */
+ov.addEventListener('mousedown',e=>{if(TOUCH&&e.target.closest('.gm-play button'))e.preventDefault()});
 ov.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&G&&(G.state==='wrong'||G.state==='over'||G.state==='ok')&&e.target.id!=='gm-in'&&!e.target.closest('.gm-x')){e.preventDefault();G.state==='over'?over():next()}});
 })();

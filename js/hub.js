@@ -83,7 +83,7 @@ function draw(l){
   const petal=(x,i)=>'<i style="left:'+x+'%;animation-delay:'+(-i*1.9)+'s;animation-duration:'+(11+i%3*2)+'s"></i>';
   root.innerHTML='<div class="langs" role="group" aria-label="Đổi thứ tiếng">'+Object.keys(LANGS).map(k=>'<button type="button" data-subj="'+k+'"'+(k===l?' aria-current="true"':'')+'><span class="cell" data-l="'+k+'">'+LANGS[k].g+'</span>'+LANGS[k].s+'</button>').join('')+'</div>'+
     '<div class="cover" data-l="'+l+'">'+(l==='jp'?'<div class="petals" aria-hidden="true">'+[8,23,37,52,66,79,91].map(petal).join('')+'</div>':'')+label(l)+'<div class="wod" id="wod">'+wod(l)+'</div></div>'+
-    '<div class="hub-2"><div id="hub-next">'+next(l)+'</div><div><h2>Luyện nhanh</h2><div class="quick">'+quick(l)+'</div></div></div>'+
+    '<div class="hub-2"><div id="hub-next">'+next(l)+'</div><div class="hub-q"><h2>Luyện nhanh</h2><div class="quick">'+quick(l)+'</div></div></div>'+
     '<div class="ml"><h2>Mục lục</h2><div class="ml-cols">'+contents(l)+'</div></div>'}
 
 root.addEventListener('click',e=>{
