@@ -72,31 +72,88 @@ function ask(o){return new Promise(res=>{
   d.addEventListener('click',e=>{if(e.target===d)d.close('')});
   d.showModal()})}
 
+/* ---------- máy đọc dùng chung cho cả 4 thứ tiếng ----------
+   Điện thoại khó hơn máy tính ở ba chỗ, nên mọi nơi cần đọc đều đi qua đây:
+   - iPhone chỉ cho phát tiếng khi lệnh đọc nằm ngay trong cú chạm, nên khi máy đang rảnh phải gọi speak() liền, không chờ;
+   - speak() ngay sau cancel() hay bị nuốt mất, nên chỉ cancel khi thật sự đang đọc và chờ 90ms rồi mới đọc câu mới;
+   - Android có thể liệt kê giọng chưa tải về: chọn giọng đó thì im lặng. Không thấy bắt đầu đọc thì thử lại bằng giọng mặc định của máy. */
+const Voice=(()=>{
+  const S=window.speechSynthesis||null,T={en:'Anh',zh:'Trung',ja:'Nhật',ko:'Hàn'},told={};
+  let cutAt=0,used=false,cur=null,rec=false;
+  const code=v=>String(v.lang||'').replace('_','-');
+  const list=re=>{try{return S.getVoices().filter(v=>re.test(code(v)))}catch(e){return[]}};
+  const busy=()=>!!S&&(S.speaking||S.pending);
+  const cancel=()=>{if(busy()){try{S.cancel()}catch(e){}cutAt=Date.now()}};
+  /* 'playback' để iPhone vẫn phát khi gạt nút im lặng; lúc ghi âm phải đổi sang 'play-and-record' thì micro mới chạy */
+  const mode=m=>{try{if(navigator.audioSession&&navigator.audioSession.type!==m)navigator.audioSession.type=m}catch(e){}};
+  const mic=on=>{rec=!!on;mode(on?'play-and-record':'playback')};
+  function stop(){const q=cur;cur=null;cancel();if(q)q()}
+  /* đọc một câu; trả về true khi máy có đọc */
+  function speak(text,o={}){
+    text=String(text||'').trim();const lang=o.lang||'en-US',L=lang.slice(0,2);if(!text)return Promise.resolve(false);
+    if(!S){if(!o.quiet)help(L);return Promise.resolve(false)}
+    if(!rec)mode('playback');stop();used=true;const rate=o.rate||1;
+    return new Promise(res=>{let done=false,dog=0,cap=0,no=0;
+      const fin=ok=>{if(done)return;done=true;clearTimeout(dog);clearTimeout(cap);if(cur===quit)cur=null;res(ok)},quit=()=>fin(false);cur=quit;
+      const go=()=>{if(done)return;const u=new SpeechSynthesisUtterance(text),my=++no,at=Date.now();let on=false;
+        const v=my===1?o.voice:null;u.lang=v?code(v):lang;if(v)u.voice=v;u.rate=rate;if(o.pitch)u.pitch=o.pitch;
+        const fail=()=>{if(done||my!==no)return;clearTimeout(dog);clearTimeout(cap);
+          if(my===1){cancel();setTimeout(go,120)}else{cancel();fin(false);if(!o.quiet)help(L)}};
+        u.onstart=()=>{on=true;clearTimeout(dog)};
+        /* "đọc xong" tức thì mà chưa hề bắt đầu nghĩa là máy đã bỏ qua câu này */
+        u.onend=()=>{if(my!==no)return;if(!on&&Date.now()-at<150&&text.length>1)fail();else fin(true)};
+        u.onerror=e=>{if(my!==no)return;if(e.error==='interrupted'||e.error==='canceled')fin(false);
+          else if(e.error==='not-allowed'){fin(false);if(!o.quiet)toast('Chạm lại nút loa một lần nữa để nghe.')}else fail()};
+        window.__u=u; /* giữ tham chiếu: Chrome có thể xoá câu đang đọc */
+        try{if(S.paused)S.resume();S.speak(u)}catch(e){fail();return}
+        dog=setTimeout(fail,my===1?3500:5000);
+        cap=setTimeout(()=>fin(on),Math.max(4000,text.length*(L==='en'?150:600)/rate+4000)+3000)};
+      const wait=90-(Date.now()-cutAt);if(wait>0)setTimeout(go,wait);else go()})}
+  /* ---- hướng dẫn khi không có tiếng ---- */
+  const ua=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),AND=/Android/i.test(ua),
+    APP=/FBAN|FBAV|FB_IAB|Zalo|Instagram|Line\/|TikTok|musical_ly|; wv\)/i.test(ua);
+  function help(L='en',force){const n=T[L]||'Anh';
+    if(!force&&told[L]){toast('Máy chưa phát được giọng tiếng '+n+'. Xem cách bật trong Cài đặt.');return}
+    told[L]=1;if($('dialog.voice-help'))return;const li=[];
+    if(APP||!S)li.push('<b>Mở bằng '+(IOS?'Safari':'Chrome')+'.</b> Trang đang mở bên trong một ứng dụng khác (Zalo, Facebook…) hoặc trong trình duyệt không có giọng đọc. Bấm nút ba chấm rồi chọn “Mở bằng trình duyệt”.');
+    if(IOS)li.push('<b>Tắt chế độ im lặng</b> bằng nút gạt ở cạnh trái máy hoặc biểu tượng chuông trong Trung tâm điều khiển.','<b>Tăng âm lượng</b> trong lúc máy đang đọc.',
+      '<b>Tải giọng tiếng '+n+':</b> Cài đặt, Trợ năng, Nội dung được đọc (có máy ghi là Đọc và nói), Giọng nói, chọn tiếng '+n+'.');
+    else if(AND)li.push('<b>Tăng âm lượng đa phương tiện</b>, không phải âm lượng chuông.','<b>Cài hoặc cập nhật</b> ứng dụng “Speech Recognition &amp; Synthesis” của Google trên CH Play.',
+      '<b>Tải tiếng '+n+':</b> trong Cài đặt máy, tìm “Chuyển văn bản sang lời nói”, chọn công cụ của Google rồi tải dữ liệu giọng tiếng '+n+'.');
+    else li.push('Mở trang bằng <b>Chrome</b> hoặc <b>Edge</b> và bật mạng: hai trình duyệt này có sẵn giọng đọc.','Trên Windows có thể thêm giọng ở Settings, Time &amp; language, Speech.');
+    li.push('Đóng hẳn trang rồi mở lại sau khi chỉnh.');
+    const d=document.createElement('dialog');d.className='ask voice-help';
+    d.innerHTML='<form method="dialog"><h2>Chưa nghe được tiếng '+n+'?</h2><p>Trang dùng giọng đọc có sẵn của máy. Thử lần lượt:</p><ol>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="row end"><button class="btn">Đã hiểu</button></div></form>';
+    document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});d.showModal()}
+  if(S){try{S.getVoices();const f=()=>document.dispatchEvent(new Event('voices'));if(S.addEventListener)S.addEventListener('voiceschanged',f);else S.onvoiceschanged=f}catch(e){}
+    /* iPhone: cú chạm đầu tiên mở khoá tiếng, để về sau bài nghe tự chạy câu kế tiếp được */
+    if(IOS)document.addEventListener('click',()=>{if(used||busy())return;used=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;S.speak(u)}catch(e){}},{once:true});
+    addEventListener('pagehide',stop)}
+  /* giữ màn hình sáng khi nghe bài dài: điện thoại tắt màn hình là ngừng đọc */
+  let lock=null;const awake=async on=>{try{if(on){if(!lock)lock=await navigator.wakeLock.request('screen')}else if(lock){const x=lock;lock=null;await x.release()}}catch(e){lock=null}};
+  return{speak,stop,list,busy,mic,help,awake,ios:IOS,ok:!!S}})();
+window.Voice=Voice;
+
 /* ---------- đọc tiếng Anh ---------- */
 const Say=(()=>{
-  const S=window.speechSynthesis||null;let run=0;
-  const voices=()=>{try{return S.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return[]}};
-  const GOOD=/Google|Natural|Online|Aria|Jenny|Samantha/i;
+  let run=0;
+  const voices=()=>Voice.list(/^en\b/i);
+  const GOOD=/Google|Natural|Online|Aria|Jenny|Samantha|Daniel/i;
   function main(){const v=voices(),want=LS.get('envoice','');
     return v.find(x=>x.name===want)||v.find(x=>/en[-_]US/i.test(x.lang)&&GOOD.test(x.name))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null}
   const rate=()=>LS.get('enrate',.92);
-  function stop(){run++;$$('.speaking').forEach(b=>b.classList.remove('speaking'));if(S)try{S.cancel()}catch(e){}}
+  function stop(){run++;$$('.speaking').forEach(b=>b.classList.remove('speaking'));Voice.stop()}
   /* đọc lần lượt nhiều lượt lời: [{t:'câu', who:0|1}] · who khác nhau thì đổi giọng (hoặc đổi cao độ nếu máy chỉ có 1 giọng) */
   async function lines(list,btn,o={}){
-    if(!S){toast('Trình duyệt này không đọc được tiếng. Hãy dùng Chrome hoặc Edge.');return}
-    const wasOn=btn&&btn.classList.contains('speaking');const busy=S.speaking||S.pending;stop();if(wasOn)return; /* bấm lần nữa = dừng */
+    if(!Voice.ok){Voice.help('en',true);return false}
+    const wasOn=btn&&btn.classList.contains('speaking');stop();if(wasOn)return false; /* bấm lần nữa = dừng */
     const me=run,a=main(),b=voices().find(v=>a&&v.name!==a.name&&/en[-_](US|GB)/i.test(v.lang)&&GOOD.test(v.name));
-    if(btn)btn.classList.add('speaking');
-    if(busy)await new Promise(r=>setTimeout(r,90)); /* đọc ngay sau cancel() hay bị nuốt mất tiếng */
-    for(const l of list){if(me!==run)return;
-      await new Promise(res=>{const u=new SpeechSynthesisUtterance(l.t);const v=l.who&&b?b:a;if(v)u.voice=v;u.lang=v?v.lang:'en-US';
-        u.rate=o.rate||rate();if(l.who&&!b)u.pitch=1.35;let done=false;const fin=()=>{if(!done){done=true;res()}};
-        u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(3000,l.t.length*130));window.__u=u; /* giữ tham chiếu: Chrome có thể xoá câu đang đọc */
-        try{S.resume()}catch(e){}S.speak(u)})}
-    if(me===run&&btn)btn.classList.remove('speaking')}
+    let ok=true;if(btn)btn.classList.add('speaking');
+    for(const l of list){if(me!==run)return false;
+      if(!await Voice.speak(l.t,{lang:'en-US',voice:l.who&&b?b:a,rate:o.rate||rate(),pitch:l.who&&!b?1.35:0})){ok=false;break}}
+    if(me===run&&btn)btn.classList.remove('speaking');return ok&&me===run}
   const say=(t,btn,o)=>lines([{t:String(t),who:0}],btn,o);
-  if(S)try{S.getVoices();S.addEventListener('voiceschanged',()=>document.dispatchEvent(new Event('voices')))}catch(e){}
-  return{say,lines,stop,voices,main,ok:!!S}})();
+  return{say,lines,stop,voices,main,ok:true}})();
 /* nút loa cho một câu tiếng Anh */
 const sayBtn=(t,label)=>Say.ok?'<button type="button" class="say" data-en="'+esc(t)+'" aria-label="Nghe: '+esc(label||t)+'">'+icon('volume')+'</button>':'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-en]');if(b){e.preventDefault();e.stopPropagation();Say.say(b.dataset.en,b)}},true);
@@ -108,6 +165,10 @@ const LANGS={
   zh:{n:'Tiếng Trung',s:'Trung',g:'中',goal:'HSK 2, giao tiếp công việc',attr:'zv',root:'zh-main',plan:'zh'},
   jp:{n:'Tiếng Nhật',s:'Nhật',g:'あ',goal:'JLPT N4, công việc IT',attr:'jv',root:'jp-main',plan:'jp'},
   ko:{n:'Tiếng Hàn',s:'Hàn',g:'한',goal:'TOPIK I, công việc',attr:'kv',root:'ko-main',plan:'ko'}};
+/* 5 môn để chọn. IELTS và VSTEP cùng là tiếng Anh: chung ngữ pháp, từ vựng, phát âm, phòng bài tập, thẻ nhớ (địa chỉ #en/…);
+   mục lục, lộ trình và trang chính thì riêng. Nav.home = môn đang học, Nav.lang = thứ tiếng (cả hai là 'en') */
+const SUBJ={en:{n:'IELTS',s:'IELTS',g:'Aa',goal:'Band 7.0 trở lên'},vstep:{n:'VSTEP',s:'VSTEP',g:'B2',goal:'Bậc 3–5 (B1, B2, C1)'},zh:LANGS.zh,jp:LANGS.jp,ko:LANGS.ko};
+const isEn=l=>l==='en'||l==='vstep',langOf=l=>l==='vstep'?'en':l;
 const NAV={
 en:[
  ['Bắt đầu',[['hub','home','Trang chính',''],['home','target','Mục tiêu & tính band','Hiểu đúng 7.0, bảng quy đổi điểm, máy tính band'],
@@ -117,10 +178,19 @@ en:[
   ['spk','mic','Speaking','Câu hỏi 3 phần, cue card, máy ghi âm'],['pro','volume','Phát âm','Âm cuối, phụ âm kép, nhịp câu']]],
  ['Ngữ pháp & từ vựng',[['ngp','abc','Ngữ pháp A–Z','39 bài từ gốc, mỗi bài 6 câu kiểm tra'],['gra','spell','Ngữ pháp cho band 7','4 lỗi mất điểm, 5 cấu trúc nên dùng'],
   ['voc','library','Từ vựng & collocation','Cụm từ theo chủ đề, kho paraphrase']]],
- ['Luyện tập',[['drill','clipboard','Phòng bài tập','17 bộ câu hỏi có giải thích'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
+ ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi theo kỹ năng, có giải thích'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
   ['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]],
  ['Theo dõi',[['track','trend','Điểm thi thử & sổ lỗi','Biểu đồ band, thống kê loại lỗi'],['tools','timer','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi'],
   ['res','bookmark','Tài nguyên','Đề thử, sách, nguồn nghe đọc']]]],
+vstep:[
+ ['Bắt đầu',[['hub','home','Trang chính',''],['vs','flag','Đề thi & tính điểm','Cấu trúc đề, điểm nào ra B1, B2, C1'],
+  ['vsplan','route','Lộ trình 4 tuần','Bấm là mở đúng bài'],['vstest','clipboard','Đề VSTEP','4 đề đủ 4 kỹ năng: ôn từng câu hoặc thi thử bấm giờ']]],
+ ['4 kỹ năng',[['vslis','headphones','VSTEP Nghe','3 phần, 4 cái bẫy, quy trình nghe một lần'],['vsrea','book','VSTEP Đọc','8 dạng câu hỏi, chia 60 phút cho 4 bài'],
+  ['vswri','pen','VSTEP Viết','Thư và bài luận, bài mẫu, vở viết bấm giờ'],['vsspk','mic','VSTEP Nói','Khung nói 3 phần, đề ngẫu nhiên, ghi âm']]],
+ ['Nền tảng tiếng Anh',[['ngp','abc','Ngữ pháp A–Z','39 bài từ gốc, mỗi bài 6 câu kiểm tra'],['voc','library','Từ vựng & collocation','Cụm từ theo chủ đề, kho paraphrase'],
+  ['pro','volume','Phát âm','Âm cuối, phụ âm kép, nhịp câu']]],
+ ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi VSTEP và ngữ pháp, có giải thích'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
+  ['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi'],['tools','timer','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi']]]],
 zh:[
  ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, cấp HSK, tài liệu nên có'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
  ['Nền tảng',[['phatam','volume','Phát âm & pinyin','4 thanh, thanh mẫu, vận mẫu, biến điệu'],['chuhan','brush','Chữ Hán & bộ thủ','Xem thứ tự nét, tập tô, bộ thủ']]],
@@ -138,33 +208,45 @@ ko:[
  ['Luyện tập',[['luyentap','clipboard','Luyện tập','Hangul, nghe, tiểu từ, xếp câu'],['the','layers','Thẻ nhớ','Theo bộ, mỗi nhóm 25 thẻ'],['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]]]};
 
 /* dựng mục lục bên trái. Các file sau tìm nút bằng .nb[data-t] / [data-zv] / [data-jv] / [data-kv] */
-$('#navlist').innerHTML=Object.keys(NAV).map(l=>'<div class="navset" data-l="'+l+'">'+NAV[l].map(([g,xs])=>
-  '<div class="navgrp">'+g+'</div>'+xs.map(([id,ic,name])=>{
+const navGrp=g=>'<div class="navgrp">'+g+'</div>';
+const navBtn=(l,[id,ic,name])=>{
     if(id==='game')return '<button type="button" class="nbx" data-game="'+l+'">'+icon(ic)+'<span>'+name+'</span></button>';
-    const at=id==='hub'?'data-t="hub" data-hub="'+l+'"':l==='en'?'data-t="'+id+'"':'data-t="'+l+'" data-'+LANGS[l].attr+'="'+id+'"';
-    return '<button type="button" class="nb" '+at+'>'+icon(ic)+'<span>'+name+'</span></button>'}).join('')).join('')+'</div>').join('');
+    const at=id==='hub'?'data-t="hub" data-hub="'+l+'"':isEn(l)?'data-t="'+id+'"':'data-t="'+l+'" data-'+LANGS[l].attr+'="'+id+'"';
+    return '<button type="button" class="nb" '+at+'>'+icon(ic)+'<span>'+name+'</span></button>'};
+$('#navlist').innerHTML=Object.keys(LANGS).map(l=>'<div class="navset" data-l="'+l+'">'+(l==='en'?'':NAV[l].map(([g,xs])=>navGrp(g)+xs.map(x=>navBtn(l,x)).join('')).join(''))+'</div>').join('')+'<div id="navrest" hidden></div>';
+/* tiếng Anh: mỗi nút chỉ tạo một lần rồi xếp lại theo môn đang học, nên sự kiện đã gắn vào nút vẫn còn */
+const enNav=(()=>{
+  const key=(l,id)=>id==='hub'?'hub-'+l:id,html={};['en','vstep'].forEach(l=>NAV[l].forEach(([,xs])=>xs.forEach(x=>{html[key(l,x[0])]=html[key(l,x[0])]||navBtn(l,x)})));
+  const rest=$('#navrest'),box=$('.navset[data-l="en"]'),node={};rest.innerHTML=Object.values(html).join('');Object.keys(html).forEach((k,i)=>{node[k]=rest.children[i]});
+  let now='';
+  return t=>{if(now===t)return;now=t;rest.append(...Object.values(node));box.textContent='';
+    NAV[t].forEach(([g,xs])=>{box.insertAdjacentHTML('beforeend',navGrp(g));box.append(...xs.map(x=>node[key(t,x[0])]))})}})();
 
 /* ---------- điều hướng ----------
    Mở mục = bấm nút .nb tương ứng. Mỗi mục có địa chỉ riêng (#en/lis, #zh/tuvung, #en/ngp/articles…) nên nút Back
    của trình duyệt và điện thoại quay lại đúng mục và đúng chỗ đang đọc. */
 const Nav=(()=>{
-  let quiet=false,cur='',from='';const subs={};
+  let quiet=false,cur='',from='',track=LS.get('entrack','en')==='vstep'?'vstep':'en';const subs={};enNav(track);
+  /* một mục tiếng Anh thuộc môn nào: có ở môn đang học thì giữ nguyên, không thì sang môn kia */
+  const has=(t,v)=>NAV[t].some(([,xs])=>xs.some(x=>x[0]===v)),subj=v=>!v||has(track,v)?track:track==='en'?'vstep':'en';
   const routeOf=b=>b.dataset.hub?b.dataset.hub:b.dataset.zv?'zh/'+b.dataset.zv:b.dataset.jv?'jp/'+b.dataset.jv:b.dataset.kv?'ko/'+b.dataset.kv:'en/'+b.dataset.t;
-  function btn(r){const [l,v]=String(r).split('/');if(!LANGS[l]||(v&&!/^[a-z0-9]+$/.test(v)))return null;
-    return !v?$('.nb[data-hub="'+l+'"]'):l==='en'?$('.nb[data-t="'+v+'"]:not([data-zv],[data-jv],[data-kv])'):$('.nb[data-'+LANGS[l].attr+'="'+v+'"]')}
+  function btn(r){const [l,v]=String(r).split('/');if(!SUBJ[l]||(v&&!/^[a-z0-9]+$/.test(v)))return null;
+    return !v?$('.nb[data-hub="'+l+'"]'):isEn(l)?$('.nb[data-t="'+v+'"]:not([data-zv],[data-jv],[data-kv])'):$('.nb[data-'+LANGS[l].attr+'="'+v+'"]')}
   function push(r){cur=r;if(quiet)return;
     try{const h='#'+r;if(location.hash===h)return;history.pushState({y:0},'',h)}catch(e){}}
   const keepY=()=>{const y=Math.round(scrollY);if(quiet||(history.state&&history.state.y===y))return;try{history.replaceState({y},'',location.href)}catch(e){}};
   function show(b){
-    keepY();from=cur;const r=routeOf(b),l=r.split('/')[0];
+    keepY();from=cur;const r=routeOf(b),[h,v]=r.split('/'),l=langOf(h);
+    if(l==='en'){track=v?subj(v):h;LS.set('entrack',track);enNav(track)}
+    const home=l==='en'?track:l;
     $$('.nb.on').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current')});b.classList.add('on');b.setAttribute('aria-current','page');
     $$('main>section.on').forEach(s=>s.classList.remove('on'));
     const t=$('#s-'+b.dataset.t);if(t)t.classList.add('on');
-    document.body.dataset.lang=l;document.body.classList.remove('navopen','down');
-    LS.set('tab',b.dataset.t);LS.set('lang',l);if(l==='en'&&!b.dataset.hub)store.set('hn_entab',b.dataset.t);
+    document.body.dataset.lang=l;document.body.dataset.home=home;document.body.classList.remove('navopen','down');
+    LS.set('tab',b.dataset.t);LS.set('lang',home);if(l==='en'&&!b.dataset.hub)store.set('hn_entab',b.dataset.t);
     push(r);scrollTo({top:0});
     /* báo cho phần khác sau khi mục đã vẽ xong nội dung */
-    setTimeout(()=>document.dispatchEvent(new CustomEvent('nav',{detail:{route:cur,lang:l,btn:b}})),0)}
+    setTimeout(()=>document.dispatchEvent(new CustomEvent('nav',{detail:{route:cur,lang:l,home,btn:b}})),0)}
   $$('.nb').forEach(b=>b.onclick=()=>show(b));
   /* mở theo địa chỉ, kể cả mục con */
   function open(r,o={}){const b=btn(r);if(!b)return false;const sub=r.split('/').slice(2).join('/'),v=r.split('/')[1];
@@ -180,8 +262,8 @@ const Nav=(()=>{
       open(h,{quiet:true});if(y)setTimeout(()=>scrollTo(0,y),0);return}
     const t=LS.get('tab','');const l=LS.get('lang',['zh','jp','ko'].includes(t)?t:'en');
     try{history.replaceState({y:0},'','#'+l)}catch(e){}open(l,{quiet:true})}
-  const item=r=>{const [l,v]=r.split('/');for(const [,xs] of NAV[l]||[])for(const x of xs)if(x[0]===(v||'hub'))return x;return null};
-  return{open,sub,subs,start,btn,routeOf,item,get route(){return cur},/* địa chỉ ngay trước lần bấm này */get from(){return from},get lang(){return cur.split('/')[0]||'en'}}})();
+  const item=r=>{const [l,v]=r.split('/');for(const [,xs] of NAV[v&&isEn(l)?subj(v):l]||[])for(const x of xs)if(x[0]===(v||'hub'))return x;return null};
+  return{open,sub,subs,subj,start,btn,routeOf,item,get route(){return cur},/* địa chỉ ngay trước lần bấm này */get from(){return from},get lang(){return langOf(cur.split('/')[0]||'en')},get home(){const l=this.lang;return l==='en'?track:l}}})();
 
 /* lối tắt trong bài: data-go="mục tiếng Anh" · data-ga="bài ngữ pháp" · data-route="địa chỉ bất kỳ" · data-game="thứ tiếng" */
 document.addEventListener('click',e=>{

@@ -141,7 +141,7 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   .task .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--gz));padding-inline:var(--gz);overscroll-behavior-x:contain}
   .task .chips::-webkit-scrollbar{display:none}
   .task .chip{flex:none;max-width:none;white-space:nowrap}
-  #s-plan .toc-in,#s-ngp:not(:has(.ga-content)) .toc-in{display:none}
+  #s-plan .toc-in,#s-vsplan .toc-in,#s-ngp:not(:has(.ga-content)) .toc-in{display:none}
 
   /* ---------- danh sách bộ bài tập, bộ thẻ: hàng gọn thay cho thẻ to ---------- */
   .decks{display:block;border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden}
@@ -389,4 +389,42 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   .fl-btns{margin:.5rem 0}
   .fl-btns .btn,.fc>#f-flip{min-height:2.75rem}
   .fl-tip{bottom:.6rem}
+}
+
+/* VSTEP: thanh giờ thi nằm dưới thanh trên cùng */
+.vs-bar{top:calc((var(--topbar) + .375rem)/var(--zoom,1));gap:.375rem .625rem;padding:.5rem .625rem}
+.vs-bar .vs-n span{display:none}
+.vs-bar .timer{font-size:1.125rem}
+.vs-bar .btn svg{display:none}
+.vs-bar .btn{padding-left:.625rem;padding-right:.625rem}
+.vs-seg-b{padding-left:0;border-left:0}
+#vsRoom .q,.vs-seg-b{scroll-margin-top:calc((var(--topbar) + 5rem)/var(--zoom,1))}
+
+/* ---------- cảm giác như một ứng dụng ---------- */
+@media (max-width:1099px){
+  /* kéo quá đầu trang không tải lại giữa lúc làm bài; chạm giữ vào nút không bôi đen chữ */
+  html{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+  button,#tabbar,#topbar,.navset{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  button,a,label,summary{touch-action:manipulation}
+  /* thanh dưới: mục đang mở có nền sau biểu tượng */
+  #tabbar button{gap:.2rem;transition:color .15s}
+  #tabbar .i{box-sizing:content-box;padding:.2rem 1rem;border-radius:99px;transition:background .15s}
+  #tabbar button[aria-current="true"] .i{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+  #tabbar button:active .i{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+}
+@media (max-width:1099px) and (prefers-reduced-motion:no-preference){
+  main>section.on{animation:page-in .18s ease-out}
+  @keyframes page-in{from{opacity:0;transform:translateY(6px)}}
+}
+@media (max-width:719px){
+  /* mục lục ở trang chính: mỗi nhóm một khung, mỗi mục một hàng bấm */
+  .ml-g{margin-bottom:1.25rem}
+  .ml-g h3{margin:0 0 .4rem;padding-left:.25rem;border:0}
+  .ml-g .ml-i{display:block;width:100%;margin:0;padding:.7rem 2.25rem .7rem .875rem;min-height:3.25rem;border:1px solid var(--line);border-top-width:0;border-radius:0;
+    background:var(--bg2) linear-gradient(var(--line2),var(--line2)) no-repeat right 1rem center/0 0;position:relative;text-align:left}
+  .ml-g h3+.ml-i{border-top-width:1px;border-radius:12px 12px 0 0}
+  .ml-g .ml-i:last-child{border-radius:0 0 12px 12px}
+  .ml-g .ml-i::after{content:"";position:absolute;right:1rem;top:50%;width:.45rem;height:.45rem;border:solid var(--tx2);border-width:1.5px 1.5px 0 0;transform:translateY(-50%) rotate(45deg)}
+  .ml-g .ml-i:active{background-color:var(--line)}
+  .ml-g .ml-l i{border:0}
 }

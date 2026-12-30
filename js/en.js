@@ -82,7 +82,10 @@ const DRILLS={
  cond:{g:'Ngữ pháp',n:'Điều kiện & mệnh đề quan hệ',d:'If, who, which, that',items:COND},
  pass:{g:'Ngữ pháp',n:'Bị động, phân từ, câu phức',d:'Cấu trúc nên có ở band 7',items:PASS},
  viet:{g:'Ngữ pháp',n:'Lỗi kinh điển của người Việt',d:'Dịch từng chữ là sai',items:VIET}};
-const DRILL_N=Object.values(DRILLS).reduce((a,d)=>a+d.items.length,0);
+Object.assign(DRILLS,VSD);Object.assign(VOC,VSVOC); /* phần VSTEP: data/vstep-en.js */
+/* nhóm bài tập theo môn đang học. Ngữ pháp dùng chung */
+const DRILL_G={en:['Listening','Reading','Writing','Ngữ pháp'],vstep:['VSTEP','Ngữ pháp']};
+const drillKeys=(l=Nav.home)=>Object.keys(DRILLS).filter(k=>(DRILL_G[l]||DRILL_G.en).includes(DRILLS[k].g));
 const drillRun=(host,k,o)=>Quiz.run(host,{items:DRILLS[k].items,passage:DRILLS[k].p,bank:k,...o});
 /* bài tập nằm ngay trong bài học */
 [['#drillDist','dist'],['#drillSpell','spell'],['#drillTFNG','tfng'],['#drillHead','head'],['#drillT1','t1'],['#drillGram','gram']].forEach(([h,k])=>drillRun($(h),k));
@@ -96,11 +99,11 @@ const Drill=(()=>{
   /* đang làm dở mà sang tra bài khác thì lúc quay lại vẫn còn nguyên */
   const live=()=>{const z=$('#drillHost .qz',root);return !!(z&&z.live())},away=()=>!/^en\/drill/.test(Nav.from);
   function home(){
-    const s=LS.get('scores',{}),done=Object.keys(DRILLS).filter(k=>s[k]&&s[k].t>=5),weak=done.sort((a,b)=>s[a].c/s[a].t-s[b].c/s[b].t)[0];
-    root.innerHTML='<div class="top"><h1>Phòng bài tập</h1></div><p class="sub">'+Object.keys(DRILLS).length+' bộ, '+DRILL_N+' câu, câu nào cũng có giải thích ngay sau khi chọn.<span class="kb"> Dùng được bàn phím: <span class="nw"><kbd>1</kbd>–<kbd>4</kbd></span> chọn đáp án, <kbd>Enter</kbd> sang câu tiếp.</span></p>'+
+    const s=LS.get('scores',{}),ks=drillKeys(),done=ks.filter(k=>s[k]&&s[k].t>=5),weak=done.sort((a,b)=>s[a].c/s[a].t-s[b].c/s[b].t)[0];
+    root.innerHTML='<div class="top"><h1>Phòng bài tập</h1></div><p class="sub">'+ks.length+' bộ, '+ks.reduce((a,k)=>a+DRILLS[k].items.length,0)+' câu, câu nào cũng có giải thích ngay sau khi chọn.<span class="kb"> Dùng được bàn phím: <span class="nw"><kbd>1</kbd>–<kbd>4</kbd></span> chọn đáp án, <kbd>Enter</kbd> sang câu tiếp.</span></p>'+
       '<div class="row room-go"><button type="button" class="btn" data-a="mix">'+icon('shuffle')+'Trộn 10 câu bất kỳ</button>'+
       (weak&&s[weak].c/s[weak].t<.8?'<button type="button" class="btn gh" data-k="'+weak+'">Luyện bộ yếu nhất: '+DRILLS[weak].n+'</button>':'')+'</div>'+
-      ['Listening','Reading','Writing','Ngữ pháp'].map(g=>'<h2>'+g+'</h2><div class="decks">'+Object.entries(DRILLS).filter(([,d])=>d.g===g).map(([k,d])=>
+      (DRILL_G[Nav.home]||DRILL_G.en).map(g=>'<h2>'+g+'</h2><div class="decks">'+Object.entries(DRILLS).filter(([,d])=>d.g===g).map(([k,d])=>
         deckBtn('data-k="'+k+'"',d.n,d.d,d.items.length+' câu',accTag(s[k]),s[k]&&s[k].t?s[k].c/s[k].t*100:0)).join('')+'</div>').join('')+
       (Object.keys(s).length?'<p class="room-end"><button type="button" class="lk" data-a="reset">Xoá thống kê bài tập</button></p>':'')}
   function open(k){
@@ -111,7 +114,7 @@ const Drill=(()=>{
     drillRun($('#drillHost'),k,{focus:1,keep:k});Nav.sub('drill',k);scrollTo(0,0)}
   function mix(back){
     if(back===true&&now==='mix'&&live()&&away())return;
-    now='mix';const pool=Object.entries(DRILLS).filter(([k])=>k!=='spell').flatMap(([k,d])=>d.items.map(it=>({...it,bank:k,_p:d.p})));
+    now='mix';const pool=drillKeys().filter(k=>k!=='spell').map(k=>[k,DRILLS[k]]).flatMap(([k,d])=>d.items.map(it=>({...it,bank:k,_p:d.p})));
     const items=shuffled(pool).slice(0,10).map(it=>it._p&&!/class=['"]psg/.test(it.q)?{...it,q:'<div class="psg">'+it._p+'</div>'+it.q}:it);
     root.innerHTML=crumb('home','Phòng bài tập')+'<div class="top"><h1>10 câu trộn</h1></div><div id="drillHost"></div>';
     Quiz.run($('#drillHost'),{items,focus:1,review:it=>'<p class="mini">Thuộc bộ: '+DRILLS[it.bank].n+'</p>'});Nav.sub('drill','mix');scrollTo(0,0)}
@@ -120,7 +123,7 @@ const Drill=(()=>{
     else if(b.dataset.a==='reset'&&await ask({title:'Xoá thống kê bài tập?',text:'Tỉ lệ đúng của mọi bộ sẽ về trống. Lộ trình, thẻ nhớ và điểm thi thử không bị ảnh hưởng.',yes:'Xoá thống kê',danger:1})){LS.set('scores',{});home();changed()}});
   $('.nb[data-t="drill"]').addEventListener('click',()=>{if(!live()||!away())home()});home();
   Nav.subs.drill=k=>k==='mix'?mix(true):open(k);
-  return{open:k=>{Nav.open('en/drill');open(k)},mix:()=>{Nav.open('en/drill');mix()},home}})();
+  return{open:k=>{Nav.open('en/drill');open(k)},mix:()=>{Nav.open('en/drill');mix()},home,keys:drillKeys}})();
 
 /* ---------- từ vựng ---------- */
 const VOC_ALL=Object.entries(VOC).flatMap(([t,a])=>a.map(r=>({t,w:r[0],vi:r[1],ex:r[2]})));
@@ -159,7 +162,7 @@ const Flash=(()=>{
     on=false;const k=known(),last=LS.get('fcdeck','');
     root.innerHTML='<div class="top"><h1>Thẻ nhớ</h1></div><p class="sub">Chọn một chủ đề, mỗi lượt '+SIZE+' thẻ, thẻ chưa thuộc ra trước. Bấm “Nhớ rồi” hai lần ở hai lượt khác nhau thì thẻ được tính là đã thuộc.</p>'+
       '<div class="row room-go">'+(last&&(last==='ALL'||VOC[last])?'<button type="button" class="btn" data-k="'+esc(last)+'">Học tiếp: '+esc(nm(last))+'</button>':'')+seg()+'</div><h2>Chọn chủ đề</h2><div class="decks">'+
-      ['ALL',...Object.keys(VOC)].map(t=>{const a=list(t),n=a.filter(x=>k(x.w)).length;return deckBtn('data-k="'+esc(t)+'"',esc(nm(t)),'',a.length+' thẻ','<em>thuộc '+n+'</em>',n/a.length*100)}).join('')+
+      ['ALL',...Object.keys(VOC).sort((a,b)=>Nav.home==='vstep'?b.startsWith('VSTEP')-a.startsWith('VSTEP'):0)].map(t=>{const a=list(t),n=a.filter(x=>k(x.w)).length;return deckBtn('data-k="'+esc(t)+'"',esc(nm(t)),'',a.length+' thẻ','<em>thuộc '+n+'</em>',n/a.length*100)}).join('')+
       '</div><p class="room-end"><button type="button" class="lk" data-a="reset">Xoá tiến độ thẻ</button></p>'}
   function start(t,only){
     topic=t;LS.set('fcdeck',t);const s=LS.get('fcs',{});
@@ -232,12 +235,12 @@ $('#p3bank').innerHTML=qBank(P3,'Mỗi câu trả lời <b>4–6 câu</b>, dùng
   go.onclick=async()=>{
     if(mr&&mr.state==='recording'){mr.stop();return}
     try{
-      const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];mr=new MediaRecorder(s);
+      Say.stop();Voice.mic(true);const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];mr=new MediaRecorder(s);
       mr.ondataavailable=e=>chunks.push(e.data);
-      mr.onstop=()=>{clearInterval(tick);s.getTracks().forEach(x=>x.stop());go.innerHTML=icon('rec')+'Ghi âm';go.classList.remove('danger');n++;st.textContent='Nghe lại và ghi ra: chỗ ngừng lâu, từ lặp, âm cuối bị rơi, lỗi thì.';
+      mr.onstop=()=>{clearInterval(tick);s.getTracks().forEach(x=>x.stop());Voice.mic(false);go.innerHTML=icon('rec')+'Ghi âm';go.classList.remove('danger');n++;st.textContent='Nghe lại và ghi ra: chỗ ngừng lâu, từ lặp, âm cuối bị rơi, lỗi thì.';
         const d=document.createElement('div');d.className='rec-i';d.innerHTML='<b>Bản ghi '+n+'</b> <small>'+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+', '+mmss(Math.round((Date.now()-t0)/1000))+'</small><audio controls src="'+URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}))+'"></audio>';$('#rcList').prepend(d)};
       mr.start();t0=Date.now();go.innerHTML='Dừng ghi';go.classList.add('danger');tick=setInterval(()=>{st.innerHTML='<span class="tag b">Đang ghi '+mmss(Math.round((Date.now()-t0)/1000))+'</span>'},500);
-    }catch(e){st.innerHTML='Không dùng được micro. Hãy cho phép trang dùng micro trong thanh địa chỉ, hoặc ghi bằng ứng dụng ghi âm của máy: quan trọng là <b>có nghe lại</b>.'}}
+    }catch(e){Voice.mic(false);st.innerHTML='Không dùng được micro. Hãy cho phép trang dùng micro trong thanh địa chỉ, hoặc ghi bằng ứng dụng ghi âm của máy: quan trọng là <b>có nghe lại</b>.'}}
 })();
 
 /* ---------- đồng hồ thi: chạy tiếp khi sang mục khác, giờ còn lại hiện ở mục lục ---------- */

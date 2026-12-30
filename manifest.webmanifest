@@ -1,7 +1,7 @@
 {
  "name": "Học Ngoại Ngữ: Anh, Trung, Nhật, Hàn",
  "short_name": "Học Ngoại Ngữ",
- "description": "Tự học tiếng Anh IELTS, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK.",
+ "description": "Tự học tiếng Anh IELTS và VSTEP, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK.",
  "lang": "vi",
  "start_url": "./",
  "scope": "./",
@@ -31,8 +31,19 @@
  ],
  "shortcuts": [
   {
-   "name": "Tiếng Anh",
+   "name": "IELTS",
    "url": "./#en",
+   "icons": [
+    {
+     "src": "img/go-en.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "VSTEP",
+   "url": "./#vstep",
    "icons": [
     {
      "src": "img/go-en.png",

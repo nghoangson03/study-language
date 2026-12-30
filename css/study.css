@@ -409,3 +409,28 @@ body.gm-open{overflow:hidden}
   .gm-end .btn{flex:1 1 100%}
   .flash,.fc{min-height:18rem;padding:2.75rem 1.125rem 2.25rem}
 }
+
+/* ---------- VSTEP: thi thử, phòng nói ---------- */
+.opt.pick{border-color:var(--ac);background:var(--ac-soft)}
+.opt.pick>i{background:var(--ac);color:var(--on-ac)}
+.vs-bar{position:sticky;top:.5rem;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .875rem;margin:1rem 0;padding:.625rem .875rem;border:1px solid var(--line2);border-radius:14px;background:var(--bg2);box-shadow:var(--shadow)}
+.vs-bar .timer{font-size:1.375rem;font-weight:600;font-variant-numeric:tabular-nums}
+.vs-bar .vs-n{flex:1;margin:0}
+.vs-parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));margin-top:1rem}
+.vs-pick{display:flex;flex-wrap:wrap;gap:.625rem 1rem;margin:1rem 0}
+#vsRoom .q:focus{outline:0}
+#vsRoom .q{margin:1.75rem 0;scroll-margin-top:5.5rem}
+.vs-seg-b{scroll-margin-top:5rem;padding-left:1rem;border-left:3px solid transparent}
+.vs-seg-b.on{border-left-color:var(--ac)}
+#vsRoom .psg p+p{margin-top:.8rem}
+.vs-task{margin:1rem 0;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:12px;background:var(--bg2);max-width:52rem}
+.vs-task blockquote{margin:.75rem 0;padding-left:1rem;border-left:3px solid var(--line2)}
+.vs-chk{list-style:none;padding:0}
+.vs-chk label,.vs-rec{display:flex;align-items:flex-start;gap:.6rem;min-height:2rem;cursor:pointer}
+.vs-chk input,.vs-rec input{flex:none;width:1.125rem;height:1.125rem;margin:.25rem 0 0}
+.vs-rec{margin-top:.5rem;font-size:.9375rem;color:var(--tx2)}
+.vs-ol li{margin:.6rem 0}
+.vs-hist{list-style:none;padding:0;max-width:40rem}
+.vs-hist li{display:grid;grid-template-columns:5.5rem 6rem 1fr;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.vs-sum{margin-top:0!important;padding-top:0!important;border-top:0!important}
+@media(min-width:1280px){.vs-read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:start}.vs-read>.psg{position:sticky;top:5rem;max-height:calc(100dvh - 6rem);overflow-y:auto;margin-top:1.75rem}}

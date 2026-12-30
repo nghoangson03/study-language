@@ -70,13 +70,10 @@ function check(t,input){
   return 'no'}
 
 /* ---------- giọng đọc: dùng đúng giọng và tốc độ đã chọn trong Cài đặt ---------- */
-let utt=null;
 function speak(text,lang){
-  if(!S.voice||!('speechSynthesis' in window)||!text)return;
-  try{const SS=speechSynthesis,busy=SS.speaking||SS.pending;if(busy)SS.cancel();
-    const L={'zh-CN':'zh','ja-JP':'jp','ko-KR':'ko'}[lang],X=L&&window.__X[L],v=X?X.voice():Say.main();
-    const u=new SpeechSynthesisUtterance(text);u.lang=lang;if(v)u.voice=v;u.rate=X?X.set.rate:LS.get('enrate',.92);
-    utt=u;const go=()=>{try{SS.resume()}catch(e){}SS.speak(u)};if(busy)setTimeout(go,90);else go()}catch(e){}}
+  if(!S.voice||!Voice.ok||!text)return;
+  const L={'zh-CN':'zh','ja-JP':'jp','ko-KR':'ko'}[lang],X=L&&window.__X[L];
+  Voice.speak(text,{lang,voice:X?X.voice():Say.main(),rate:X?X.set.rate:LS.get('enrate',.92),quiet:true})}
 /* ---------- âm báo ---------- */
 let AC=null;
 function sound(kind){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -217,7 +214,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
   ov.appendChild(box);setTimeout(()=>box.remove(),1900)}
 
 function open(L){S.lang=L&&DATA[L]?L:document.body.dataset.lang||'en';save();if(G){clearInterval(G.t);G=null}if(!ov.open)ov.showModal();document.body.classList.add('gm-open');startScreen();ov.scrollTop=0}
-ov.addEventListener('close',()=>{if(ov.open)return; /* đóng rồi mở lại ngay: giữ màn vừa mở */if(G)clearInterval(G.t);G=null;ov.innerHTML='';document.body.classList.remove('gm-open');try{speechSynthesis.cancel()}catch(e){}document.dispatchEvent(new CustomEvent('progress',{detail:{game:1}}))});
+ov.addEventListener('close',()=>{if(ov.open)return; /* đóng rồi mở lại ngay: giữ màn vừa mở */if(G)clearInterval(G.t);G=null;ov.innerHTML='';document.body.classList.remove('gm-open');Voice.stop();document.dispatchEvent(new CustomEvent('progress',{detail:{game:1}}))});
 window.gameOpen=open;window.gameStat=L=>({seen:DATA[L].items().filter(x=>S.seen[x.id]).length,best:Math.max(0,...Object.keys(S.best).filter(k=>k.startsWith(L+':')).map(k=>S.best[k].streak))});
 window.__gm=()=>G;window.__gmNext=()=>{if(G)next()};window.__gmT={DATA,task,check};
 ov.addEventListener('click',e=>{

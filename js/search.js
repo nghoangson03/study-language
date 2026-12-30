@@ -9,12 +9,14 @@ const tight=s=>s.replace(/[\s'’\-.·]/g,'');
    {g: nhóm, l: thứ tiếng, ic, t: tên (html), s: dòng phụ, n: chữ để so (không dấu), m: chữ phụ để so, go()} */
 function build(){
   const a=[];const add=(g,l,ic,t,s,more,go,x)=>a.push({g,l,ic,t,s,n:norm(textOf(t)),m:norm(more||''),v:g===5?norm(textOf(s).split(' · ')[0]).replace(/\(.*?\)/g,' ').split(/[;,]/).map(y=>y.trim()):0,go,...x});
-  Object.keys(LANGS).forEach(l=>NAV[l].forEach(([grp,xs])=>xs.forEach(([v,ic,n,d])=>add(0,l,ic,n,LANGS[l].n+(d?': '+d:''),LANGS[l].n+' '+grp+' '+d,()=>v==='game'?gameOpen(l):Nav.open(v==='hub'?l:l+'/'+v)))));
+  /* mục chung của IELTS và VSTEP có 2 dòng (sh), chỉ hiện dòng của môn đang học */
+  const both=v=>v!=='hub'&&['en','vstep'].every(t=>NAV[t].some(([,xs])=>xs.some(x=>x[0]===v)));
+  Object.keys(SUBJ).forEach(j=>{const l=langOf(j);NAV[j].forEach(([grp,xs])=>xs.forEach(([v,ic,n,d])=>add(0,l,ic,v==='hub'?n+' '+SUBJ[j].n:n,SUBJ[j].n+(d?': '+d:''),LANGS[l].n+' '+SUBJ[j].n+' '+grp+' '+d,()=>v==='game'?gameOpen(l):Nav.open(v==='hub'?j:l+'/'+v),{sj:j,sh:isEn(j)&&both(v)})))});
   GA.forEach((t,i)=>add(1,'en','abc',esc(t.t),'Tiếng Anh: '+t.sum,Gram.idx[i],()=>gaOpen(t.id)));
   ['zh','jp','ko'].forEach(l=>{const X=window.__X[l],g=LANGS[l].n;
     X.grammar.forEach(([t,f,x],i)=>add(1,l,'abc',esc(t),g+(f?': '+textOf(f):''),(f||'')+' '+textOf(x||''),()=>Plans.go(l,'g:'+i)));
     X.dialogs.forEach(([t,s],i)=>add(3,l,'chat',esc(t),g+(s?': '+esc(s):''),s,()=>X.dialog(i)))});
-  $$('main>section').filter(s=>!/^s-(hub|zh|jp|ko|ngp|plan|drill|flash)$/.test(s.id)).forEach(s=>{const v=s.id.slice(2),p=Nav.item('en/'+v);
+  $$('main>section').filter(s=>!/^s-(hub|zh|jp|ko|ngp|plan|vsplan|drill|flash)$/.test(s.id)).forEach(s=>{const v=s.id.slice(2),p=Nav.item('en/'+v);
     $$('h2,h3',s).forEach(h=>{if(h.closest('.toc-in,.endnav'))return;add(2,'en',p[1],esc(h.textContent.trim()),'Trong '+p[2],'',()=>{Nav.open('en/'+v);reveal(h)})})});
   Object.entries(DRILLS).forEach(([k,d])=>add(4,'en','clipboard',d.n,d.items.length+' câu. '+textOf(d.d),d.g||'',()=>Drill.open(k)));
   VOC_ALL.forEach(x=>add(5,'en','',esc(x.w),esc(x.vi),x.vi+' '+x.t,()=>vocOpen(x.w),{say:x.w,f:'eng'}));
@@ -33,9 +35,10 @@ function score(x,q,ws){
   return s+(x.l===Nav.lang?12:0)+(x.g===1&&s>=66?30:0)-Math.min(8,x.n.length/14)}
 function find(raw){
   idx=idx||build();const q=norm(raw.trim());
-  if(!q)return idx.filter(x=>x.g===0&&x.l===Nav.lang);
+  if(!q)return idx.filter(x=>x.g===0&&x.sj===Nav.home);
+  const hide=x=>x.sh&&x.sj!==(Nav.lang==='en'?Nav.home:'en');
   const ws=q.split(/\s+/),by=GROUP.map(()=>[]);
-  idx.forEach(x=>{const s=score(x,q,ws);if(s)by[x.g].push([s,x])});
+  idx.forEach(x=>{if(hide(x))return;const s=score(x,q,ws);if(s)by[x.g].push([s,x])});
   /* bài ngữ pháp chỉ nhắc tới từ đó ở phần ví dụ: giữ nhiều nhất 2 bài */
   let weak=0;by[1]=by[1].sort((a,b)=>b[0]-a[0]).filter(y=>y[0]>=46||weak++<2);
   const gs=by.map((b,g)=>({g,b:b.sort((a,b)=>b[0]-a[0])})).filter(x=>x.b.length);
@@ -44,7 +47,7 @@ function find(raw){
 
 function draw(){
   const q=$('input',box).value;hits=find(q);sel=0;let g=-1;
-  $('#se-list').innerHTML=hits.length?hits.map((x,i)=>{const h=x.g!==g?'<div class="se-g" role="presentation">'+(q.trim()?GROUP[x.g]:'Các mục của '+LANGS[Nav.lang].n.replace('T','t'))+'</div>':'';g=x.g;
+  $('#se-list').innerHTML=hits.length?hits.map((x,i)=>{const h=x.g!==g?'<div class="se-g" role="presentation">'+(q.trim()?GROUP[x.g]:'Các mục của '+SUBJ[Nav.home].n.replace(/^T/,'t'))+'</div>':'';g=x.g;
     return h+'<div class="se-i" role="option" id="se-'+i+'" data-i="'+i+'" aria-selected="'+(!i)+'">'+(x.ic?icon(x.ic):x.say?(x.l==='en'?sayBtn(x.say):sayCJK(x.l,x.say)):'')+
       '<div><b class="'+(x.f?x.f+' se-w':'')+'">'+x.t+'</b><small>'+x.s+'</small></div>'+(x.g&&x.l!==Nav.lang||x.g===5?'<span class="cell" data-l="'+x.l+'" title="'+LANGS[x.l].n+'">'+LANGS[x.l].g+'</span>':'')+'</div>'}).join(''):
     '<p class="se-e">Không thấy gì khớp với “'+esc(q)+'”. Thử từ ngắn hơn, gõ không dấu, hoặc gõ nghĩa tiếng Việt.</p>';

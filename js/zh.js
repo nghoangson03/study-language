@@ -973,20 +973,10 @@ const pick=(a,n)=>shuffle(a).slice(0,n);
 
 /* ---------- speech ---------- */
 let VOICES=[];
-function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^zh|cmn/i.test(v.lang))}catch(e){VOICES=[]}}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener('voiceschanged',()=>{loadVoices();if(active()&&cur==='tongquan')render()})}
+function loadVoices(){VOICES=Voice.list(/^(zh|cmn)/i)}
+loadVoices();document.addEventListener('voices',()=>{loadVoices();if(active()&&cur==='tongquan')render()});
 function voice(){if(!VOICES.length)return null;return VOICES.find(v=>v.name===SET.voice)||VOICES.find(v=>/zh[-_]CN/i.test(v.lang))||VOICES[0]}
-function speak(text,rate){
-  return new Promise(res=>{
-    if(!('speechSynthesis' in window)){toast('Trình duyệt này không đọc được tiếng. Hãy dùng Chrome hoặc Edge.');return res()}
-    const busy=speechSynthesis.speaking||speechSynthesis.pending;try{if(busy)speechSynthesis.cancel()}catch(e){}
-    const u=new SpeechSynthesisUtterance(text.replace(/…/g,'，'));
-    u.lang='zh-CN';const v=voice();if(v)u.voice=v;u.rate=rate||SET.rate;
-    let done=false;const fin=()=>{if(!done){done=true;res()}};
-    u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(2500,text.length*650/(u.rate||1)));
-    window.__u=u;const go=()=>{try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};if(busy)setTimeout(go,90);else go();
-  });
-}
+const speak=(text,rate)=>Voice.speak(text.replace(/…/g,'，'),{lang:'zh-CN',voice:voice(),rate:rate||SET.rate});
 const PLAY=icon('volume'),BIGPLAY=PLAY;
 const playBtn=(t,label)=>`<button type="button" class="play" data-say="${esc(t)}" aria-label="Nghe ${esc(label||t)}">${PLAY}</button>`;
 const toast=window.toast;
@@ -999,11 +989,11 @@ const active=()=>sec.classList.contains('on');
 function markNav(){document.querySelectorAll('.nb[data-zv]').forEach(b=>b.classList.toggle('on',active()&&b.dataset.zv===cur))}
 function go(v){const b=document.querySelector('.nb[data-zv="'+v+'"]');if(b){b.click();return}cur=v;save('view',v);render()}
 function render(){
-  try{speechSynthesis.cancel()}catch(e){}
+  Voice.stop();
   stopDialog=true;markNav();VIEWS[cur]();
 }
 document.querySelectorAll('.nb[data-zv]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.zv;save('view',cur);if(Q&&cur==='luyentap'&&(Q.i>=Q.qs.length||Nav.from==='zh/luyentap'))Q=null;render()}));
-document.querySelectorAll('.nb:not([data-zv])').forEach(b=>b.addEventListener('click',()=>{stopDialog=true;try{speechSynthesis.cancel()}catch(e){}}));
+document.querySelectorAll('.nb:not([data-zv])').forEach(b=>b.addEventListener('click',()=>{stopDialog=true;Voice.stop();}));
 sec.addEventListener('click',e=>{
   const b=e.target.closest('[data-say]');if(b){e.preventDefault();$$('.speaking').forEach(x=>x.classList.remove('speaking'));b.classList.add('speaking');speak(b.dataset.say,b.dataset.rate?+b.dataset.rate:undefined).then(()=>b.classList.remove('speaking'))}
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}
@@ -1253,17 +1243,16 @@ function vDialog(){
     <span class="zrow d-opt"><label class="check" for="d-py"><input id="d-py" type="checkbox" ${dPy?'checked':''}> Pinyin</label><label class="check" for="d-vi"><input id="d-vi" type="checkbox" ${dVi?'checked':''}> Nghĩa</label></span></div>
   <div class="lines ${dPy?'':'hide-py'} ${dVi?'':'hide-vi'}" id="d-lines">${d.l.map((l,i)=>`<div class="line ${speakers.indexOf(l[0])%2?'b':''}" data-li="${i}"><span class="who">${l[0]}</span><div><div class="zh">${l[1]}</div><div class="pyl">${l[2]}</div><div class="vil">${l[3]}</div></div>${playBtn(l[1])}</div>`).join('')}</div>
   </div>`;
-  main.querySelector('#d-list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;dIdx=+b.dataset.i;save('didx',dIdx);stopDialog=true;try{speechSynthesis.cancel()}catch(x){}vDialog()};
+  main.querySelector('#d-list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;dIdx=+b.dataset.i;save('didx',dIdx);stopDialog=true;Voice.stop();vDialog()};
   main.querySelector('#d-py').onchange=e=>{dPy=e.target.checked;save('dpy',dPy);main.querySelector('#d-lines').classList.toggle('hide-py',!dPy)};
   main.querySelector('#d-vi').onchange=e=>{dVi=e.target.checked;save('dvi',dVi);main.querySelector('#d-lines').classList.toggle('hide-vi',!dVi)};
   main.querySelector('#d-all').onclick=()=>playDialog(false);
   main.querySelector('#d-shadow').onclick=()=>playDialog(true);
-  main.querySelector('#d-stop').onclick=()=>{stopDialog=true;try{speechSynthesis.cancel()}catch(e){}hl(-1)};
+  main.querySelector('#d-stop').onclick=()=>{stopDialog=true;Voice.stop();hl(-1)};
 }
 function hl(i){main.querySelectorAll('.line').forEach(l=>l.classList.toggle('active',+l.dataset.li===i))}
 async function playDialog(shadow){
-  stopDialog=true;try{speechSynthesis.cancel()}catch(e){}
-  await new Promise(r=>setTimeout(r,120));stopDialog=false;
+  stopDialog=true;if(Voice.busy()){Voice.stop();await new Promise(r=>setTimeout(r,120))}stopDialog=false;
   const d=DIALOGS[dIdx];
   for(let i=0;i<d.l.length;i++){
     if(stopDialog||cur!=='hoithoai'||!active())return;

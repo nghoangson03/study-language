@@ -1339,19 +1339,10 @@ JAMO_ROM['ㄱ']='g / k';JAMO_ROM['ㄷ']='d / t';JAMO_ROM['ㅂ']='b / p';JAMO_ROM
 
 /* ---------- đọc tiếng ---------- */
 let VOICES=[];
-function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){VOICES=[]}}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener('voiceschanged',()=>{loadVoices();if(active()&&cur==='tongquan')render()})}
+function loadVoices(){VOICES=Voice.list(/^ko/i)}
+loadVoices();document.addEventListener('voices',()=>{loadVoices();if(active()&&cur==='tongquan')render()});
 function voice(){if(!VOICES.length)return null;return VOICES.find(v=>v.name===SET.voice)||VOICES[0]}
-function speak(text,rate){
-  return new Promise(res=>{
-    if(!('speechSynthesis' in window)){toast('Trình duyệt này không đọc được tiếng. Hãy dùng Chrome hoặc Edge.');return res()}
-    const busy=speechSynthesis.speaking||speechSynthesis.pending;try{if(busy)speechSynthesis.cancel()}catch(e){}
-    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';const v=voice();if(v)u.voice=v;u.rate=rate||SET.rate;
-    let done=false;const fin=()=>{if(!done){done=true;res()}};
-    u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(2500,text.length*420/(u.rate||1)));
-    window.__u=u;const go=()=>{try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};if(busy)setTimeout(go,90);else go();
-  });
-}
+const speak=(text,rate)=>Voice.speak(text,{lang:'ko-KR',voice:voice(),rate:rate||SET.rate});
 const PLAY=icon('volume'),BIGPLAY=PLAY;
 const playBtn=(t,label)=>`<button type="button" class="play" data-say="${esc(t)}" aria-label="Nghe ${esc(label||t)}">${PLAY}</button>`;
 const toast=window.toast;
@@ -1366,9 +1357,9 @@ const active=()=>sec.classList.contains('on');
 function markNav(){document.querySelectorAll('.nb[data-kv]').forEach(b=>b.classList.toggle('on',active()&&b.dataset.kv===cur))}
 function go(v){const b=document.querySelector('.nb[data-kv="'+v+'"]');if(b){b.click();return}cur=v;save('view',v);render()}
 let stopDialog=true;
-function render(){try{speechSynthesis.cancel()}catch(e){}stopDialog=true;markNav();VIEWS[cur]()}
+function render(){Voice.stop();stopDialog=true;markNav();VIEWS[cur]()}
 document.querySelectorAll('.nb[data-kv]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.kv;save('view',cur);if(Q&&cur==='luyentap'&&(Q.i>=Q.qs.length||Nav.from==='ko/luyentap'))Q=null;render()}));
-document.querySelectorAll('.nb:not([data-kv])').forEach(b=>b.addEventListener('click',()=>{stopDialog=true;try{speechSynthesis.cancel()}catch(e){}}));
+document.querySelectorAll('.nb:not([data-kv])').forEach(b=>b.addEventListener('click',()=>{stopDialog=true;Voice.stop();}));
 sec.addEventListener('click',e=>{
   const b=e.target.closest('[data-say]');if(b){e.preventDefault();$$('.speaking').forEach(x=>x.classList.remove('speaking'));b.classList.add('speaking');speak(b.dataset.say,b.dataset.rate?+b.dataset.rate:undefined).then(()=>b.classList.remove('speaking'))}
   const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
@@ -1567,16 +1558,16 @@ function vDialog(){
   <div class="toolbar"><div class="d-play"><button type="button" class="btn" id="d-all">${icon('play')}Nghe cả bài</button><button type="button" class="btn gh" id="d-shadow">${icon('mic')}Nói nhại</button><button type="button" class="btn gh" id="d-stop">Dừng</button></div>
     <span class="zrow d-opt"><label class="check" for="kd-rom"><input id="kd-rom" type="checkbox" ${dRom?'checked':''}> Phiên âm</label><label class="check" for="kd-vi"><input id="kd-vi" type="checkbox" ${dVi?'checked':''}> Nghĩa</label></span></div>
   <div class="lines ${dRom?'':'hide-rom'} ${dVi?'':'hide-vi'}" id="d-lines">${d.l.map((l,i)=>`<div class="line ${sp.indexOf(l[0])%2?'b':''}" data-li="${i}"><span class="who ko">${esc(l[0])}</span><div><div class="kl">${esc(l[1])}</div><div class="roml">${esc(l[2])}</div><div class="vil">${esc(l[3])}</div></div>${playBtn(l[1])}</div>`).join('')}</div></div>`;
-  main.querySelector('#d-list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;dIdx=+b.dataset.i;save('didx',dIdx);stopDialog=true;try{speechSynthesis.cancel()}catch(x){}vDialog()};
+  main.querySelector('#d-list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;dIdx=+b.dataset.i;save('didx',dIdx);stopDialog=true;Voice.stop();vDialog()};
   main.querySelector('#kd-rom').onchange=e=>{dRom=e.target.checked;save('drom',dRom);main.querySelector('#d-lines').classList.toggle('hide-rom',!dRom)};
   main.querySelector('#kd-vi').onchange=e=>{dVi=e.target.checked;save('dvi',dVi);main.querySelector('#d-lines').classList.toggle('hide-vi',!dVi)};
   main.querySelector('#d-all').onclick=()=>playDialog(false);
   main.querySelector('#d-shadow').onclick=()=>playDialog(true);
-  main.querySelector('#d-stop').onclick=()=>{stopDialog=true;try{speechSynthesis.cancel()}catch(e){}hl(-1)};
+  main.querySelector('#d-stop').onclick=()=>{stopDialog=true;Voice.stop();hl(-1)};
 }
 function hl(i){main.querySelectorAll('.line').forEach(l=>l.classList.toggle('active',+l.dataset.li===i))}
 async function playDialog(shadow){
-  stopDialog=true;try{speechSynthesis.cancel()}catch(e){}await new Promise(r=>setTimeout(r,120));stopDialog=false;
+  stopDialog=true;if(Voice.busy()){Voice.stop();await new Promise(r=>setTimeout(r,120))}stopDialog=false;
   const d=KDIALOGS[dIdx];
   for(let i=0;i<d.l.length;i++){
     if(stopDialog||cur!=='hoithoai'||!active())return;

@@ -149,9 +149,33 @@ const PHASE={1:['Nền','Tuần 1–4. Ngữ pháp lõi, 500 từ, làm quen d�
 /* ---------- dữ liệu: đưa 4 lộ trình về một dạng ---------- */
 const name=t=>{const m=t.match(/^Tuần \d+ · ([\s\S]+)$/);return m?m[1]:t};
 const W={en:PLAN.map((w,i)=>({n:name(w.t),p:w.p,x:w.x.map((t,j)=>({t:t.replace(/^⭐\s*/,''),star:/^⭐/.test(t),l:MAP[i+'-'+j]||[]}))}))};
+/* VSTEP: 4 tuần, mỗi việc [chữ, liên kết…] */
+W.vstep=[
+ ['Hiểu đề và biết mình đang ở đâu',[
+  ['Đọc cấu trúc đề, xem cần bao nhiêu điểm để ra bậc bạn muốn','s:vs'],
+  ['Học 3 phần và 4 cái bẫy của bài Nghe','vslis>Ba phần, ba cách nghe|Nghe: 3 phần','vslis>Bốn cái bẫy hay gặp|Nghe: 4 cái bẫy'],
+  ['Học cách chia 60 phút và các dạng câu hỏi bài Đọc','vsrea>Chia giờ|Đọc: chia giờ','vsrea>Các dạng câu hỏi|Đọc: dạng câu hỏi'],
+  ['Đọc qua khung bài Viết và bài Nói','vswri>Task 1: thư hoặc email|Viết: Task 1','vsspk>Ba phần|Nói: ba phần'],
+  ['*Thi thử phần Nghe và Đọc của đề 1, ghi lại điểm','s:vstest|Mở đề VSTEP']]],
+ ['Nghe, Đọc và viết thư',[
+  ['Bộ bài tập VSTEP Nghe, làm tới khi đúng từ 80%','d:vsl1|Nghe Part 1','d:vsl2|Nghe Part 2 và 3'],
+  ['Bộ bài tập VSTEP Đọc, làm tới khi đúng từ 80%','d:vsr|Bộ Đọc'],
+  ['Học cụm từ viết thư bằng thẻ nhớ','f:VSTEP: viết thư và email|Thẻ nhớ viết thư'],
+  ['*Viết 3 lá thư, mỗi lá trong 20 phút','vswri>Đề và bài mẫu Task 1|Đề Task 1','vswri>Vở viết có đếm từ|Vở viết bấm giờ']]],
+ ['Bài luận và phần Nói',[
+  ['Học khung bài luận, làm bộ bài tập Viết','vswri>Task 2: bài luận|Khung bài luận','d:vsw|Bộ Viết'],
+  ['*Viết 3 bài luận, mỗi bài 250 từ trong 40 phút','vswri>Đề và bài mẫu Task 2|Đề Task 2','vswri>Vở viết có đếm từ|Vở viết bấm giờ'],
+  ['Học câu nói theo từng phần','d:vss|Bộ Nói','f:VSTEP: chọn giải pháp khi nói|Thẻ nhớ phần 2'],
+  ['*Ghi âm phần 2 và phần 3 với 5 đề khác nhau, nghe lại từng bài','vsspk>Phòng nói|Phòng nói, ghi âm']]],
+ ['Thi thử đủ 4 kỹ năng',[
+  ['*Thi thử trọn một đề mới, bấm giờ cả 4 kỹ năng','s:vstest|Mở đề VSTEP'],
+  ['Làm lại mọi câu sai ở các đề đã làm','s:vstest|Mở đề VSTEP'],
+  ['Đọc lại bài mẫu Viết và khung nói','vswri>Đề và bài mẫu Task 2|Bài mẫu','vsspk>Phần 3|Khung nói phần 3'],
+  ['Thi thử thêm một đề, điểm nên cao hơn mục tiêu 0,5','s:vstest|Mở đề VSTEP','vs>tính điểm|Cách tính điểm']]]
+].map(([n,x])=>({n,x:x.map(([t,...l])=>({t:t.replace(/^\*/,''),star:t[0]==='*',l}))}));
 ['zh','jp','ko'].forEach(l=>{W[l]=(window.GXP[l]||[]).map(w=>({n:esc(name(w.t)),x:w.x.map(t=>({t:esc(t[0]),l:t[1]}))}))});
-const KEY={en:'plan',zh:'cplan_zh',jp:'cplan_jp',ko:'cplan_ko'};
-const load=l=>LS.get(KEY[l],{}),page=l=>l==='en'?'en/plan':l+'/lotrinh';
+const KEY={en:'plan',vstep:'plan_vs',zh:'cplan_zh',jp:'cplan_jp',ko:'cplan_ko'};
+const load=l=>LS.get(KEY[l],{}),page=l=>l==='en'?'en/plan':l==='vstep'?'en/vsplan':l+'/lotrinh';
 const split=k=>k.split('-').map(Number),at=(l,k)=>{const [i,j]=split(k);return W[l][i].x[j]};
 function stat(l){
   const d=load(l);let total=0,done=0,next=null;
@@ -182,13 +206,13 @@ function parseCJK(l,body){let m;
   if((m=body.match(/^w:(\w+)$/)))return{k:'w',deck:m[1],label:'Từ vựng',ic:'library'};
   if((m=body.match(/^b:([a-z]+)@(.+)$/)))return{k:'b',v:m[1],sel:m[2],label:navName(l+'/'+m[1]),ic:'clipboard'};
   return{k:'v',v:'tongquan',label:body,ic:'book'}}
-function parse(l,spec){const [body,label]=spec.split('|'),p=l==='en'?parseEN(body):parseCJK(l,body);if(label)p.label=label;return p}
+function parse(l,spec){const [body,label]=spec.split('|'),p=isEn(l)?parseEN(body):parseCJK(l,body);if(label)p.label=label;return p}
 
 /* ---------- mở một liên kết ---------- */
 function go(l,spec){
-  const p=typeof spec==='string'?parse(l,spec):spec,sec=$('#s-'+(l==='en'?p.v:l));
+  const p=typeof spec==='string'?parse(l,spec):spec,sec=$('#s-'+(isEn(l)?p.v:l));
   if(p.k==='x'){window.open(p.v,'_blank','noopener');return false}
-  if(l==='en'){
+  if(isEn(l)){
     if(p.k==='g')gaOpen(p.v);else if(p.k==='d')Drill.open(p.v);else if(p.k==='f')Flash.open(p.v);
     else if(p.k==='t'){Nav.open('en/tools');Clock.set(+p.v);reveal($('#clockBox'))}
     else if(p.k==='w'){Nav.open('en/wt2');const s=$('#wtTask');s.value=p.v;s.dispatchEvent(new Event('change'));reveal($('#wt-pad'))}
@@ -227,7 +251,7 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('.chip[data-pq]');if(c){run(c.closest('[data-plan]').dataset.plan,c.closest('.task').dataset.k,+c.dataset.pq);return}
   const w=e.target.closest('.pl-strip [data-w]');if(w){reveal($('.wk[data-w="'+w.dataset.w+'"]',w.closest('.plan-host')));return}
   const r=e.target.closest('[data-a="preset"]');if(!r)return;const l=r.closest('.plan-host').dataset.plan;
-  if(await ask({title:'Bỏ hết đánh dấu?',text:'Lộ trình '+LANGS[l].n.replace('T','t')+' sẽ về 0/'+stat(l).total+' việc.',yes:'Bỏ đánh dấu',danger:1})){LS.set(KEY[l],{});document.dispatchEvent(new CustomEvent('progress',{detail:{plan:l}}));toast('Lộ trình đã về đầu.')}});
+  if(await ask({title:'Bỏ hết đánh dấu?',text:'Lộ trình '+SUBJ[l].n.replace(/^T/,'t')+' sẽ về 0/'+stat(l).total+' việc.',yes:'Bỏ đánh dấu',danger:1})){LS.set(KEY[l],{});document.dispatchEvent(new CustomEvent('progress',{detail:{plan:l}}));toast('Lộ trình đã về đầu.')}});
 
 /* ---------- thanh "đang làm": quay về lộ trình hoặc đánh dấu xong ngay tại bài ---------- */
 const tb=$('#taskbar');let cur=null;
@@ -239,17 +263,18 @@ function bar(l,k,after){
   tb.hidden=false}
 const hide=()=>{tb.hidden=true;cur=null};
 /* số tuần của việc đang làm (0 = không có) · quay về đúng việc đó trong lộ trình */
-const doing=()=>cur?split(cur.k)[0]+1:0,back=()=>{const {l,k}=cur;Nav.open(page(l));reveal($('#s-'+(l==='en'?'plan':l)+' .task[data-k="'+k+'"]'))};
+const host=l=>'#s-'+(l==='en'?'plan':l==='vstep'?'vsplan':l);
+const doing=()=>cur?split(cur.k)[0]+1:0,back=()=>{const {l,k}=cur;Nav.open(page(l));reveal($(host(l)+' .task[data-k="'+k+'"]'))};
 tb.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||!cur)return;const {l,k}=cur,a=b.dataset.b;
   if(a==='x')hide();
   else if(a==='go')run(l,k,0);
   else if(a==='back')back();
   else if(a==='ok'){set(l,k,true);const n=stat(l).next;if(n)bar(l,n,true);else{hide();toast('Xong cả lộ trình.')}}});
-document.addEventListener('nav',e=>{const {route,lang}=e.detail;if(cur&&(lang!==cur.l||route===lang||route===page(lang)))hide();
-  if(route===page(lang)){const h=$('#s-'+(lang==='en'?'plan':lang)+' .plan-host');if(h&&!h.firstChild)mount(h);else if(h)refresh(lang)}});
+document.addEventListener('nav',e=>{const {route,home}=e.detail;if(cur&&(home!==cur.l||!route.includes('/')||route===page(home)))hide();
+  if(route===page(home)){const h=$(host(home)+' .plan-host');if(h&&!h.firstChild)mount(h);else if(h)refresh(home)}});
 
 /* ---------- cho kiểm tra: liệt kê liên kết không tìm thấy đích ---------- */
-window.plCheck=()=>{const bad=[],miss=[];W.en.forEach((w,i)=>w.x.forEach((t,j)=>{const k=i+'-'+j;if(!t.l.length)miss.push(k);t.l.forEach(s=>{const p=parse('en',s);
+window.plCheck=(l='en')=>{const bad=[],miss=[];W[l].forEach((w,i)=>w.x.forEach((t,j)=>{const k=i+'-'+j;if(!t.l.length)miss.push(k);t.l.forEach(s=>{const p=parse('en',s);
   const ok=p.k==='h'?findText($('#s-'+p.v),p.txt):p.k==='d'?DRILLS[p.v]:p.k==='g'?GA.some(x=>x.id===p.v):p.k==='f'?Flash.has(p.v):p.k==='t'?$('#clockBox .tmr[data-m="'+p.v+'"]'):p.k==='s'?Nav.btn('en/'+p.v):p.k==='w'?$('#wt-pad'):p.k==='x';
   if(!ok)bad.push(k+' '+s)})}));return{bad,missing:miss}};
 window.cpCheck=l=>{const bad=[],sec=$('#s-'+l);W[l].forEach((w,i)=>w.x.forEach((t,j)=>t.l.forEach(s=>{const p=parse(l,s);

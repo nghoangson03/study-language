@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Học Ngoại Ngữ · Anh · Trung · Nhật · Hàn</title>
-<meta name="description" content="Tự học tiếng Anh IELTS, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK: lộ trình theo tuần, bài học, bài tập có giải thích, thẻ nhớ và trò chơi từ vựng.">
+<meta name="description" content="Tự học tiếng Anh IELTS và VSTEP, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK: lộ trình theo tuần, bài học, bài tập có giải thích, thẻ nhớ và trò chơi từ vựng.">
 <meta name="theme-color" content="#141a18">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Học Ngoại Ngữ">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -19,31 +19,34 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Playwrite+VN:wght@100..400&display=swap">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=e70ef907">
-<link rel="stylesheet" href="css/shell.css?v=59734ba0">
-<link rel="stylesheet" href="css/study.css?v=e35a0956">
+<link rel="stylesheet" href="css/base.css?v=729dbd92">
+<link rel="stylesheet" href="css/shell.css?v=d694a55d">
+<link rel="stylesheet" href="css/study.css?v=4d5e7f66">
 <link rel="stylesheet" href="css/cjk.css?v=07b4db0d">
-<link rel="stylesheet" href="css/phone.css?v=4b70e70e" media="(max-width:1099px),(hover:none)">
-<script defer src="js/core.js?v=211c7d46"></script>
+<link rel="stylesheet" href="css/phone.css?v=01e7f5e2" media="(max-width:1099px),(hover:none)">
+<script defer src="js/core.js?v=509e4be6"></script>
 <script defer src="js/en-data.js?v=5736e0fc"></script>
+<script defer src="data/vstep-en.js?v=d84ebdf5"></script>
+<script defer src="data/vstep-de.js?v=ec168984"></script>
 <script defer src="js/quiz.js?v=e219a758"></script>
-<script defer src="js/en.js?v=378cc96a"></script>
+<script defer src="js/en.js?v=21157af0"></script>
+<script defer src="js/vstep.js?v=03d1a647"></script>
 <script defer src="js/cjk-kit.js?v=65085087"></script>
 <script defer src="data/figures-zh.js?v=acc5ef76"></script>
 <script defer src="data/figures-jp.js?v=f944c023"></script>
 <script defer src="data/figures-ko.js?v=8f6b8558"></script>
-<script defer src="js/zh.js?v=d966dddb"></script>
-<script defer src="js/jp.js?v=72c96e39"></script>
-<script defer src="js/ko.js?v=a4606656"></script>
+<script defer src="js/zh.js?v=69a93c25"></script>
+<script defer src="js/jp.js?v=016b799e"></script>
+<script defer src="js/ko.js?v=398fc0d3"></script>
 <script defer src="data/grammar-en.js?v=519aecf7"></script>
 <script defer src="js/grammar.js?v=0bf177e3"></script>
 <script defer src="js/resources.js?v=29ed5aad"></script>
-<script defer src="js/plans.js?v=62a787d6"></script>
-<script defer src="js/game.js?v=e384965f"></script>
-<script defer src="js/hub.js?v=315ad20c"></script>
-<script defer src="js/search.js?v=0b5fa69d"></script>
-<script defer src="js/settings.js?v=95abc1e1"></script>
-<script defer src="js/app.js?v=c1f3fce0"></script>
+<script defer src="js/plans.js?v=349b6060"></script>
+<script defer src="js/game.js?v=43cdb42a"></script>
+<script defer src="js/hub.js?v=462e8ab2"></script>
+<script defer src="js/search.js?v=32051866"></script>
+<script defer src="js/settings.js?v=2b84c7c5"></script>
+<script defer src="js/app.js?v=33341f4f"></script>
 </head>
 <body data-lang="en">
 <a class="skip" href="#main">Tới nội dung chính</a>
@@ -115,9 +118,10 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   <button type="button" class="ib" data-ui="settings" aria-label="Cài đặt"><svg class="i"><use href="#i-settings"/></svg></button>
 </header>
 
-<!-- 4 thứ tiếng -->
-<nav id="rail" aria-label="Chọn thứ tiếng">
-  <button type="button" data-subj="en"><span class="cell" data-l="en">Aa</span><b>Anh</b></button>
+<!-- 5 môn: tiếng Anh chia IELTS và VSTEP -->
+<nav id="rail" aria-label="Chọn môn học">
+  <button type="button" data-subj="en"><span class="cell" data-l="en">Aa</span><b>IELTS</b></button>
+  <button type="button" data-subj="vstep"><span class="cell" data-l="vstep">B2</span><b>VSTEP</b></button>
   <button type="button" data-subj="zh"><span class="cell" data-l="zh">中</span><b>Trung</b></button>
   <button type="button" data-subj="jp"><span class="cell" data-l="jp">あ</span><b>Nhật</b></button>
   <button type="button" data-subj="ko"><span class="cell" data-l="ko">한</span><b>Hàn</b></button>
@@ -1181,6 +1185,275 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <tr><td>Hôm trước</td><td>Ngủ đủ. Chuẩn bị giấy tờ. Nghe 20 phút tiếng Anh cho "ấm tai", rồi nghỉ.</td></tr>
   </table></div>
 </section>
+
+<!-- ================= ÔN THI VSTEP ================= -->
+<section id="s-vsplan">
+  <div class="top"><h1>Lộ trình VSTEP 4 tuần</h1></div>
+  <p class="sub">Dành cho người đã có nền tiếng Anh cơ bản, học 60–90 phút mỗi ngày. Bấm nút dưới mỗi việc để mở đúng bài, làm xong thì đánh dấu.</p>
+  <div class="plan-host" data-plan="vstep"></div>
+</section>
+
+<section id="s-vs">
+  <div class="top"><h1>VSTEP: đề thi và cách tính điểm</h1></div>
+  <p class="facts"><span>4 kỹ năng</span><span>khoảng 172 phút</span><span>thang 10</span></p>
+  <p class="sub">VSTEP bậc 3–5 là một đề chung cho cả B1, B2 và C1. Không đăng ký thi riêng từng bậc: <b>bạn đạt bậc nào là do điểm</b>.</p>
+
+  <h2>Cấu trúc đề</h2>
+  <div class="tw"><table>
+    <tr><th>Kỹ năng</th><th>Thời gian</th><th>Số câu</th><th>Nội dung</th></tr>
+    <tr><td><a href="#en/vslis" data-route="en/vslis">Nghe (Listening)</a></td><td>khoảng 40 phút, gồm cả lúc chuyển đáp án</td><td>35 câu trắc nghiệm</td><td>3 phần: thông báo và hội thoại ngắn; hội thoại dài; bài nói, bài giảng</td></tr>
+    <tr><td><a href="#en/vsrea" data-route="en/vsrea">Đọc (Reading)</a></td><td>60 phút, gồm cả lúc chuyển đáp án</td><td>40 câu trắc nghiệm</td><td>4 bài đọc, tổng khoảng 1.900–2.050 từ, khó dần</td></tr>
+    <tr><td><a href="#en/vswri" data-route="en/vswri">Viết (Writing)</a></td><td>60 phút</td><td>2 bài</td><td>Thư hoặc email khoảng 120 từ (1/3 điểm); bài luận khoảng 250 từ (2/3 điểm)</td></tr>
+    <tr><td><a href="#en/vsspk" data-route="en/vsspk">Nói (Speaking)</a></td><td>12 phút</td><td>3 phần</td><td>Tương tác xã hội; Thảo luận giải pháp; Phát triển chủ đề</td></tr>
+  </table></div>
+
+  <h2>Điểm nào ra bậc nào</h2>
+  <div class="tw"><table>
+    <tr><th>Điểm chung</th><th>Kết quả</th><th>Tương ứng CEFR</th></tr>
+    <tr><td>0–3,5</td><td>Không xét bậc</td><td>dưới B1</td></tr>
+    <tr><td>4,0–5,5</td><td>Bậc 3</td><td>B1</td></tr>
+    <tr><td>6,0–8,0</td><td>Bậc 4</td><td>B2</td></tr>
+    <tr><td>8,5–10</td><td>Bậc 5</td><td>C1</td></tr>
+  </table></div>
+
+  <h2>Máy tính điểm và bậc</h2>
+  <div class="calc"><div class="calc-in"><label><span>Nghe, số câu đúng</span><input id="vcL" type="number" inputmode="decimal" min="0" max="35" value="22"></label><label><span>Đọc, số câu đúng</span><input id="vcR" type="number" inputmode="decimal" min="0" max="40" value="26"></label><label><span>Viết, điểm</span><input id="vcW" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="5.5"></label><label><span>Nói, điểm</span><input id="vcS" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="6"></label></div>
+    <div class="calc-out" id="vcOut"></div></div>
+  <p class="mini">Điểm chung lấy trung bình 4 kỹ năng, làm tròn đến 0,5. Số câu đúng được đổi thẳng theo tỉ lệ sang thang 10, chỉ để ước lượng: nơi tổ chức thi không công bố bảng quy đổi.</p>
+
+  <h2>Nếu đang ôn IELTS thì khác gì</h2>
+  <div class="tw"><table>
+    <tr><th></th><th>VSTEP</th><th>IELTS Academic</th></tr>
+    <tr><td>Nghe, Đọc</td><td>Toàn bộ trắc nghiệm 4 lựa chọn</td><td>Nhiều dạng, phải tự điền từ</td></tr>
+    <tr><td>Viết bài 1</td><td>Thư hoặc email</td><td>Mô tả biểu đồ</td></tr>
+    <tr><td>Nói phần 2</td><td>Chọn 1 trong 3 giải pháp và bảo vệ</td><td>Kể theo thẻ gợi ý 2 phút</td></tr>
+    <tr><td>Dùng lại được</td><td colspan="2">Bài luận, từ vựng học thuật, <a href="#en/ngp" data-go="ngp">ngữ pháp</a>, <a href="#en/pro" data-go="pro">phát âm</a></td></tr>
+  </table></div>
+
+  <h2>Ôn trong 4 tuần</h2>
+  <p>Đã chia sẵn thành từng việc, mỗi việc có nút mở đúng bài. Làm xong thì đánh dấu để biết còn bao nhiêu.</p>
+  <p><button type="button" class="btn" data-go="vsplan">Mở lộ trình 4 tuần</button></p>
+
+  <h2>Trước khi đăng ký</h2>
+  <ul>
+    <li>Chỉ thi ở đơn vị có trong danh sách được Bộ Giáo dục và Đào tạo cho phép. Tra danh sách mới nhất trước khi nộp tiền.</li>
+    <li>Hỏi nơi nhận chứng chỉ (trường, cơ quan) xem họ cần bậc mấy và nhận chứng chỉ cấp trong bao lâu. Mỗi nơi quy định một khác.</li>
+    <li>Từ <b>1/1/2027</b>, Thông tư 09/2026/TT-BGDĐT siết điều kiện với đơn vị tổ chức thi (ngân hàng đề, công bố kế hoạch thi trước ít nhất 60 ngày). Báo chí chưa nói gì về việc đổi cấu trúc đề, nhưng lịch và nơi thi có thể thay đổi, nên kiểm tra lại với đơn vị tổ chức.</li>
+  </ul>
+  <p class="mini">Nguồn: <a href="https://vstep.vnu.edu.vn/test-format/" target="_blank" rel="noopener">định dạng đề</a> và <a href="https://vstep.vnu.edu.vn/scores-levels/" target="_blank" rel="noopener">bảng điểm</a> của Đại học Quốc gia Hà Nội; <a href="https://giaoduc.net.vn/truong-dai-hoc-dang-chuan-bi-gi-truoc-yeu-cau-moi-ve-to-chuc-thi-vstep-tu-112027-post264110.gd" target="_blank" rel="noopener">Tạp chí Giáo dục Việt Nam</a> về quy định từ 2027. Xem ngày 29/12/2026.</p>
+</section>
+
+<section id="s-vslis">
+  <div class="top"><h1>VSTEP Nghe</h1></div>
+  <p class="facts"><span>khoảng 40 phút</span><span>3 phần</span><span>35 câu</span></p>
+  <p class="sub">Câu nào cũng là chọn A, B, C, D. Không phải viết chính tả, nên điểm mất chủ yếu vì <b>chọn đáp án có từ nghe thấy</b> thay vì đáp án đúng nghĩa.</p>
+
+  <h2>Ba phần, ba cách nghe</h2>
+  <div class="tw"><table>
+    <tr><th>Phần</th><th>Bạn nghe gì</th><th>Đọc trước điều gì</th></tr>
+    <tr><td>1</td><td>Thông báo, tin nhắn, chỉ dẫn ngắn. Thường 8 câu, mỗi đoạn 1 câu</td><td>Từ để hỏi: when, where, why, how much. Chỉ cần đúng một chi tiết</td></tr>
+    <tr><td>2</td><td>Hội thoại dài giữa 2 người. Thường 3 đoạn, mỗi đoạn 4 câu</td><td>Câu hỏi về ai: man hay woman. Gạch tên người trong câu hỏi</td></tr>
+    <tr><td>3</td><td>Bài nói, bài giảng. Thường 3 bài, mỗi bài 5 câu</td><td>Câu đầu hay hỏi ý chính, các câu sau đi theo thứ tự bài nói</td></tr>
+  </table></div>
+  <div class="note b">Thông lệ là mỗi đoạn chỉ phát <b>một lần</b>. Vì vậy khoảng lặng trước mỗi đoạn là lúc đáng giá nhất: đọc hết câu hỏi, đừng ngồi soát câu cũ.</div>
+
+  <h2>Bốn cái bẫy hay gặp</h2>
+  <div class="tw"><table>
+    <tr><th>Bẫy</th><th>Ví dụ</th><th>Cách tránh</th></tr>
+    <tr><td>Đổi ý giữa chừng</td><td lang="en">Let’s meet at six. Oh, wait, make it half past.</td><td>Đợi hết câu rồi mới chọn. Nghe <i>actually, wait, but</i> là sắp đổi</td></tr>
+    <tr><td>Nhắc đủ cả 4 đáp án</td><td lang="en">The bus is cheap, but the train is what I usually take.</td><td>Hỏi lại: người nói <b>chọn</b> cái nào, không phải <b>nhắc</b> cái nào</td></tr>
+    <tr><td>Trùng từ, khác nghĩa</td><td lang="en">I nearly missed the flight.</td><td><i>Nearly missed</i> là vẫn kịp. Chú ý <i>nearly, hardly, used to, would have</i></td></tr>
+    <tr><td>Đúng ý, sai người</td><td lang="en">My sister loves it. I find it a bit noisy.</td><td>Ghi tắt M hoặc W cạnh ý vừa nghe</td></tr>
+  </table></div>
+
+  <h2>Quy trình làm một đoạn</h2>
+  <ol>
+    <li><b>Trước khi nghe:</b> đọc câu hỏi, gạch 1–2 từ khoá mỗi câu, đoán cách nói khác của đáp án.</li>
+    <li><b>Trong lúc nghe:</b> mắt để ở câu đang đợi và câu kế tiếp. Lỡ một câu thì bỏ, sang câu sau ngay.</li>
+    <li><b>Hết đoạn:</b> chọn luôn, kể cả phải đoán. Sai không bị trừ điểm.</li>
+    <li><b>Khi luyện ở nhà:</b> làm xong mở lời thoại, tìm đúng câu chứa đáp án rồi nghe lại câu đó đến khi nghe ra từng từ.</li>
+  </ol>
+
+  <h2>Luyện ngay</h2>
+  <ul>
+    <li><a href="#en/drill/vsl1" data-route="en/drill/vsl1">Bài tập phần 1: thông báo ngắn</a>, 8 câu</li>
+    <li><a href="#en/drill/vsl2" data-route="en/drill/vsl2">Bài tập phần 2 và 3: hội thoại, bài nói</a>, 8 câu</li>
+    <li><a href="#en/drill/dist" data-route="en/drill/dist">Bắt distractor</a>: bẫy đổi ý, dùng chung với IELTS</li>
+    <li><a href="#en/vstest/lis" data-route="en/vstest/lis">Thi thử phần Nghe</a>: 35 câu, 40 phút</li>
+  </ul>
+  <p class="mini">Tiếng trong trang là giọng máy, đều và rõ hơn băng thật. Tuần cuối nên nghe thêm đề mẫu có giọng người ở trang của đơn vị bạn đăng ký thi.</p>
+</section>
+
+<section id="s-vsrea">
+  <div class="top"><h1>VSTEP Đọc</h1></div>
+  <p class="facts"><span>60 phút</span><span>4 bài</span><span>40 câu</span></p>
+  <p class="sub">Bốn bài khó dần, mỗi câu điểm như nhau. Muốn lên B2 thì <b>chắc điểm hai bài đầu</b> rồi mới dành giờ cho bài 3 và 4.</p>
+
+  <h2>Chia giờ</h2>
+  <div class="tw"><table>
+    <tr><th>Bài</th><th>Độ khó</th><th>Nên dùng</th></tr>
+    <tr><td>1</td><td>Dễ, chuyện đời thường</td><td>10 phút</td></tr>
+    <tr><td>2</td><td>Vừa, bài báo phổ thông</td><td>12 phút</td></tr>
+    <tr><td>3</td><td>Khó, chủ đề khoa học, xã hội</td><td>15 phút</td></tr>
+    <tr><td>4</td><td>Khó nhất, nhiều câu suy luận</td><td>16 phút</td></tr>
+    <tr><td colspan="2">Soát câu bỏ trống, chuyển đáp án</td><td>7 phút</td></tr>
+  </table></div>
+
+  <h2>Các dạng câu hỏi</h2>
+  <div class="tw"><table>
+    <tr><th>Dạng</th><th>Nhận ra nhờ</th><th>Cách làm</th></tr>
+    <tr><td>Ý chính</td><td lang="en">mainly about, best title</td><td>Làm cuối cùng. Loại đáp án chỉ đúng một đoạn và đáp án rộng quá bài</td></tr>
+    <tr><td>Chi tiết</td><td lang="en">According to paragraph 2</td><td>Tìm đúng câu trong đoạn, chọn đáp án viết lại bằng từ khác</td></tr>
+    <tr><td>Câu ngoại lệ</td><td lang="en">NOT mentioned, EXCEPT</td><td>Tìm 3 ý có trong bài, cái còn lại là đáp án</td></tr>
+    <tr><td>Từ vựng</td><td lang="en">is closest in meaning to</td><td>Thay từng đáp án vào câu, xem cái nào giữ nguyên nghĩa cả câu</td></tr>
+    <tr><td>Từ thay thế</td><td lang="en">The word “they” refers to</td><td>Tìm danh từ cùng số nhiều hoặc số ít ở ngay trước đó</td></tr>
+    <tr><td>Suy luận</td><td lang="en">infer, imply, suggest</td><td>Chọn điều chắc chắn đúng nếu bài đúng. Đừng thêm hiểu biết riêng</td></tr>
+    <tr><td>Thái độ, mục đích</td><td lang="en">tone, attitude, purpose</td><td>Gom các tính từ và trạng từ tác giả dùng. Cực đoan thường sai</td></tr>
+    <tr><td>Chèn câu</td><td lang="en">[A] [B] [C] [D]</td><td>Nhìn từ nối và đại từ trong câu cần chèn: <i>this, such, however</i> chỉ vào câu đứng trước</td></tr>
+  </table></div>
+
+  <h2>Đáp án sai thường sai kiểu gì</h2>
+  <ul>
+    <li><b>Chép nguyên từ trong bài</b> nhưng ghép sai người, sai năm, sai nguyên nhân.</li>
+    <li><b>Nói quá:</b> bài viết <i>some, often, may</i>, đáp án thành <i>all, always, must</i>.</li>
+    <li><b>Đúng ngoài đời</b> nhưng bài không nhắc tới.</li>
+    <li><b>Đúng trong bài</b> nhưng ở đoạn khác, không trả lời câu đang hỏi.</li>
+  </ul>
+
+  <h2>Luyện ngay</h2>
+  <ul>
+    <li><a href="#en/drill/vsr" data-route="en/drill/vsr">Bài tập đọc VSTEP</a>: 1 bài, 10 câu đủ dạng</li>
+    <li><a href="#en/drill/para" data-route="en/drill/para">Paraphrase</a>: cùng ý, khác từ</li>
+    <li><a href="#en/vstest/rea" data-route="en/vstest/rea">Thi thử phần Đọc</a>: 40 câu, 60 phút</li>
+  </ul>
+</section>
+
+<section id="s-vswri">
+  <div class="top"><h1>VSTEP Viết</h1></div>
+  <p class="facts"><span>60 phút</span><span>thư 120 từ</span><span>bài luận 250 từ</span></p>
+  <p class="sub">Bài luận chiếm <b>2/3 số điểm</b>. Viết thư gọn trong 20 phút, để trọn 40 phút cho bài luận.</p>
+
+  <h2>Task 1: thư hoặc email</h2>
+  <p>Đề cho một tình huống và 2–4 ý phải trả lời. Thiếu một ý là mất điểm nội dung ngay, dù câu văn hay.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Thư thân mật</th><th>Thư trang trọng</th></tr>
+    <tr><td>Gửi ai</td><td>Bạn bè, người thân</td><td>Công ty, trường, người chưa quen</td></tr>
+    <tr><td>Chào</td><td lang="en">Hi Emma, / Dear Tom,</td><td lang="en">Dear Mr Brown, / Dear Sir or Madam,</td></tr>
+    <tr><td>Mở</td><td lang="en">Great to hear from you! I’m so happy that …</td><td lang="en">I am writing to enquire about / complain about / apply for …</td></tr>
+    <tr><td>Thân bài</td><td lang="en">I’d go for … / How about …? / Don’t forget to …</td><td lang="en">I would be grateful if you could … / Could you please let me know …</td></tr>
+    <tr><td>Kết</td><td lang="en">Can’t wait to see you! Write back soon.</td><td lang="en">I look forward to hearing from you.</td></tr>
+    <tr><td>Ký</td><td lang="en">Best, / Love, + tên</td><td lang="en">Yours sincerely, (biết tên) / Yours faithfully, (không biết tên)</td></tr>
+    <tr><td>Viết tắt I’m, you’ll</td><td>Được, nên dùng</td><td>Không dùng</td></tr>
+  </table></div>
+  <div class="note"><b>Lỗi mất điểm nhiều nhất:</b> trộn giọng. Đã mở <i>Dear Sir or Madam</i> thì không viết <i>Thanks a lot, bye!</i> ở cuối.</div>
+  <h3>Đề và bài mẫu Task 1</h3>
+  <div id="vsSam1"></div>
+
+  <h2>Task 2: bài luận</h2>
+  <div class="tw"><table>
+    <tr><th>Đoạn</th><th>Viết gì</th><th>Số từ</th></tr>
+    <tr><td>Mở bài</td><td>Viết lại đề bằng từ khác, rồi 1 câu nêu ý kiến hoặc hướng bài</td><td>40–50</td></tr>
+    <tr><td>Thân 1</td><td>Ý chính, giải thích vì sao, một ví dụ cụ thể</td><td>80–90</td></tr>
+    <tr><td>Thân 2</td><td>Ý thứ hai hoặc mặt còn lại, cũng đủ 3 bước</td><td>80–90</td></tr>
+    <tr><td>Kết bài</td><td>Nhắc lại ý kiến bằng câu khác, không thêm ý mới</td><td>30–40</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Dạng đề</th><th>Dấu hiệu</th><th>Hai thân bài</th></tr>
+    <tr><td>Đồng ý hay không</td><td lang="en">To what extent do you agree or disagree?</td><td>Hai lý do cho phía mình chọn, hoặc một nhượng bộ và một phản biện</td></tr>
+    <tr><td>Lợi và hại</td><td lang="en">advantages and disadvantages</td><td>Một đoạn lợi, một đoạn hại</td></tr>
+    <tr><td>Hai quan điểm</td><td lang="en">Discuss both views</td><td>Mỗi đoạn một phía, ý mình nêu ở mở và kết</td></tr>
+    <tr><td>Nguyên nhân, giải pháp</td><td lang="en">causes, effects, solutions</td><td>Một đoạn nguyên nhân, một đoạn giải pháp khớp từng nguyên nhân</td></tr>
+  </table></div>
+  <p>Khung và câu mẫu chi tiết hơn có ở bài <a href="#en/wt2" data-go="wt2">IELTS Writing Task 2</a>, dùng lại được gần hết.</p>
+  <h3>Đề và bài mẫu Task 2</h3>
+  <div id="vsSam2"></div>
+
+  <h2>Soát bài trong 3 phút cuối</h2>
+  <ul>
+    <li>Thư: đã trả lời đủ từng câu trong đề chưa, có lời chào và chữ ký chưa.</li>
+    <li>Bài luận: câu đầu mỗi thân bài có nói đúng ý của đoạn không.</li>
+    <li>Động từ: ngôi thứ ba số ít có <i>s</i>, chuyện đã qua dùng quá khứ.</li>
+    <li>Danh từ đếm được số ít phải có <i>a, an, the</i> hoặc <i>my, this</i> đứng trước.</li>
+  </ul>
+
+  <h2>Vở viết có đếm từ &amp; đồng hồ</h2>
+  <div class="pad">
+    <div class="pad-bar">
+      <select id="vwTask" aria-label="Loại bài"><option value="1">Thư&nbsp;· 20 phút&nbsp;· 120 từ</option><option value="2">Bài luận&nbsp;· 40 phút&nbsp;· 250 từ</option></select>
+      <button type="button" class="btn gh sm" id="vwPrompt"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>Đề khác</button>
+      <span class="sp"></span>
+      <span class="timer" id="vwClock">20:00</span>
+      <button type="button" class="btn sm" id="vwStart"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Bấm giờ</button>
+    </div>
+    <div id="vwTopic" class="pad-topic"></div>
+    <textarea id="vwPad" lang="en" spellcheck="false" aria-label="Bài viết VSTEP" placeholder="Viết bài ở đây. Bài tự lưu trong máy khi đang gõ."></textarea>
+    <div class="pad-foot"><span id="vwCount" class="pad-count">0 từ</span><span class="sp"></span>
+      <button type="button" class="btn gh sm" id="vwNew">Trang mới</button><button type="button" class="btn sm" id="vwSave">Lưu bản nháp</button></div>
+  </div>
+  <div id="vwDrafts"></div>
+
+  <h2>Luyện thêm</h2>
+  <ul>
+    <li><a href="#en/drill/vsw" data-route="en/drill/vsw">Bài tập viết VSTEP</a>: giọng thư, câu mở, liên kết</li>
+    <li><a href="#en/flash" data-route="en/flash/VSTEP%3A%20vi%E1%BA%BFt%20th%C6%B0%20v%C3%A0%20email">Thẻ nhớ: 12 cụm viết thư và email</a></li>
+    <li><a href="#en/vstest/wri" data-route="en/vstest/wri">Thi thử phần Viết</a>: 2 bài, 60 phút</li>
+  </ul>
+</section>
+
+<section id="s-vsspk">
+  <div class="top"><h1>VSTEP Nói</h1></div>
+  <p class="facts"><span>12 phút</span><span>3 phần</span></p>
+  <p class="sub">Phần 2 là phần lạ nhất với người từng ôn IELTS: <b>phải chọn một phương án và nói vì sao không chọn hai cái kia</b>.</p>
+
+  <h2>Ba phần</h2>
+  <div class="tw"><table>
+    <tr><th>Phần</th><th>Làm gì</th><th>Thời gian thường gặp</th></tr>
+    <tr><td>1. Tương tác xã hội</td><td>Trả lời 3–6 câu về 2 chủ đề quen thuộc</td><td>khoảng 3 phút</td></tr>
+    <tr><td>2. Thảo luận giải pháp</td><td>Một tình huống, 3 phương án: chọn cái tốt nhất, bảo vệ lựa chọn, phản bác hai cái còn lại</td><td>khoảng 4 phút, gồm 1 phút chuẩn bị</td></tr>
+    <tr><td>3. Phát triển chủ đề</td><td>Nói về một chủ đề theo ý gợi sẵn hoặc ý riêng, rồi trả lời câu hỏi thêm</td><td>khoảng 5 phút, gồm 1 phút chuẩn bị</td></tr>
+  </table></div>
+
+  <h2>Phần 1: trả lời 3 bước</h2>
+  <p>Trả lời thẳng, nêu lý do, thêm một chi tiết của riêng mình. Khoảng 2–3 câu là vừa.</p>
+  <div class="note g"><b lang="en">Do you prefer spending your free time alone or with friends?</b><br><span lang="en">I’d say with friends. I work on my own most of the week, so by Saturday I really want some company. Last weekend, for example, we cooked dinner together at my place.</span></div>
+  <details><summary>Ngân hàng câu hỏi phần 1</summary><div id="vsBank1"></div></details>
+
+  <h2>Phần 2: khung nói 6 câu</h2>
+  <div class="tw"><table>
+    <tr><th>Bước</th><th>Câu dùng được</th></tr>
+    <tr><td>Chọn</td><td lang="en">There are three options here. In my opinion, … is the best choice.</td></tr>
+    <tr><td>Lý do 1</td><td lang="en">The main reason is that … For example, …</td></tr>
+    <tr><td>Lý do 2</td><td lang="en">Another advantage is that …</td></tr>
+    <tr><td>Bác cái thứ hai</td><td lang="en">As for …, it sounds nice, but it would …</td></tr>
+    <tr><td>Bác cái thứ ba</td><td lang="en">I wouldn’t choose … either, because …</td></tr>
+    <tr><td>Chốt</td><td lang="en">So, all things considered, I’d go for …</td></tr>
+  </table></div>
+  <div class="note">Trong phút chuẩn bị chỉ ghi 4 dòng từ khoá: 2 lý do chọn, 1 điểm yếu của mỗi phương án còn lại. Không có đáp án đúng: giám khảo chấm cách bạn lập luận.</div>
+  <details><summary>Các tình huống luyện phần 2</summary><div id="vsBank2"></div></details>
+
+  <h2>Phần 3: biến ý gợi thành bài nói</h2>
+  <ol>
+    <li><b>Mở:</b> <span lang="en">I’m going to talk about … There are three main points I’d like to make.</span></li>
+    <li><b>Mỗi ý 3 câu:</b> nêu ý, giải thích, ví dụ. Chuyển ý bằng <span lang="en">First of all, Besides that, Finally</span>.</li>
+    <li><b>Thêm ý riêng</b> nếu còn giờ, đừng chỉ đọc lại các ô gợi ý.</li>
+    <li><b>Kết:</b> <span lang="en">In short, … That’s all I’d like to say.</span></li>
+    <li><b>Câu hỏi thêm:</b> trả lời 3–4 câu, được phép xin vài giây: <span lang="en">That’s an interesting question. Let me think.</span></li>
+  </ol>
+  <details><summary>Các chủ đề luyện phần 3</summary><div id="vsBank3"></div></details>
+  <div id="vsSam3"></div>
+
+  <h2>Phòng nói: đề ngẫu nhiên, đồng hồ, ghi âm</h2>
+  <div id="vsTalk"></div>
+
+  <h2>Luyện thêm</h2>
+  <ul>
+    <li><a href="#en/drill/vss" data-route="en/drill/vss">Bài tập nói VSTEP</a>: chọn câu đáp hợp nhất</li>
+    <li><a href="#en/flash" data-route="en/flash/VSTEP%3A%20ch%E1%BB%8Dn%20gi%E1%BA%A3i%20ph%C3%A1p%20khi%20n%C3%B3i">Thẻ nhớ: 12 cụm chọn giải pháp</a></li>
+    <li><a href="#en/vstest/spk" data-route="en/vstest/spk">Thi thử phần Nói</a>: 3 phần, 12 phút</li>
+  </ul>
+</section>
+
+<section id="s-vstest"><div id="vsRoom"></div></section>
 
 <!-- ================= TIẾNG TRUNG ================= -->
 <section id="s-zh"><div id="zh-main"></div></section>
