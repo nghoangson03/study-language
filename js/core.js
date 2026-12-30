@@ -142,9 +142,12 @@ const Say=(()=>{
   function main(){const v=voices(),want=LS.get('envoice','');
     return v.find(x=>x.name===want)||v.find(x=>/en[-_]US/i.test(x.lang)&&GOOD.test(x.name))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null}
   const rate=()=>LS.get('enrate',.92);
-  function stop(){run++;$$('.speaking').forEach(b=>b.classList.remove('speaking'));Voice.stop()}
+  function stop(){run++;$$('.speaking').forEach(b=>b.classList.remove('speaking'));Voice.stop();if(window.Track&&Track.on)Track.stop()}
   /* đọc lần lượt nhiều lượt lời: [{t:'câu', who:0|1}] · who khác nhau thì đổi giọng (hoặc đổi cao độ nếu máy chỉ có 1 giọng) */
   async function lines(list,btn,o={}){
+    /* câu đã thu sẵn thì phát bản thu, không có hoặc chưa tải được mới dùng giọng máy */
+    if(list.length===1&&window.Track&&Track.find(list[0].t)){const on=btn&&btn.classList.contains('speaking');stop();Track.stop();if(on)return false;const me=run;if(btn)btn.classList.add('speaking');
+      const r=await Track.word(list[0].t,o.rate||Math.min(1.1,rate()/.92));if(me===run&&btn)btn.classList.remove('speaking');if(r!==null||me!==run)return r===true}
     if(!Voice.ok){Voice.help('en',true);return false}
     const wasOn=btn&&btn.classList.contains('speaking');stop();if(wasOn)return false; /* bấm lần nữa = dừng */
     const me=run,a=main(),b=voices().find(v=>a&&v.name!==a.name&&/en[-_](US|GB)/i.test(v.lang)&&GOOD.test(v.name));
@@ -162,9 +165,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-en]');if(b
    Mỗi mục: [mã, biểu tượng, tên, mô tả ngắn] · mã 'game' mở trò chơi, 'hub' là trang chính của thứ tiếng đó */
 const LANGS={
   en:{n:'Tiếng Anh',s:'Anh',g:'Aa',goal:'IELTS 7.0 trở lên'},
-  zh:{n:'Tiếng Trung',s:'Trung',g:'中',goal:'HSK 2, giao tiếp công việc',attr:'zv',root:'zh-main',plan:'zh'},
+  zh:{n:'Tiếng Trung',s:'Trung',g:'中',goal:'HSK 3, giao tiếp công việc',attr:'zv',root:'zh-main',plan:'zh'},
   jp:{n:'Tiếng Nhật',s:'Nhật',g:'あ',goal:'JLPT N4, công việc IT',attr:'jv',root:'jp-main',plan:'jp'},
-  ko:{n:'Tiếng Hàn',s:'Hàn',g:'한',goal:'TOPIK I, công việc',attr:'kv',root:'ko-main',plan:'ko'}};
+  ko:{n:'Tiếng Hàn',s:'Hàn',g:'한',goal:'TOPIK I và II, công việc',attr:'kv',root:'ko-main',plan:'ko'}};
 /* 5 môn để chọn. IELTS và VSTEP cùng là tiếng Anh: chung ngữ pháp, từ vựng, phát âm, phòng bài tập, thẻ nhớ (địa chỉ #en/…);
    mục lục, lộ trình và trang chính thì riêng. Nav.home = môn đang học, Nav.lang = thứ tiếng (cả hai là 'en') */
 const SUBJ={en:{n:'IELTS',s:'IELTS',g:'Aa',goal:'Band 7.0 trở lên'},vstep:{n:'VSTEP',s:'VSTEP',g:'B2',goal:'Bậc 3–5 (B1, B2, C1)'},zh:LANGS.zh,jp:LANGS.jp,ko:LANGS.ko};
@@ -178,34 +181,40 @@ en:[
   ['spk','mic','Speaking','Câu hỏi 3 phần, cue card, máy ghi âm'],['pro','volume','Phát âm','Âm cuối, phụ âm kép, nhịp câu']]],
  ['Ngữ pháp & từ vựng',[['ngp','abc','Ngữ pháp A–Z','39 bài từ gốc, mỗi bài 6 câu kiểm tra'],['gra','spell','Ngữ pháp cho band 7','4 lỗi mất điểm, 5 cấu trúc nên dùng'],
   ['voc','library','Từ vựng & collocation','Cụm từ theo chủ đề, kho paraphrase']]],
- ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi theo kỹ năng, có giải thích'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
-  ['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]],
- ['Theo dõi',[['track','trend','Điểm thi thử & sổ lỗi','Biểu đồ band, thống kê loại lỗi'],['tools','timer','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi'],
-  ['res','bookmark','Tài nguyên','Đề thử, sách, nguồn nghe đọc']]]],
+ ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi theo kỹ năng, có giải thích'],['lib','bookmark','Bài đọc và nghe','Bài ngắn có giọng đọc, từ mới và câu hỏi'],
+  ['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]],
+ ['Thi thử & theo dõi',[['test','timer','Đề thi IELTS','4 đề đủ 4 kỹ năng: luyện từng phần hoặc thi bấm giờ'],
+  ['track','trend','Điểm thi thử & sổ lỗi','Biểu đồ band, thống kê loại lỗi'],['tools','calc','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi']]]],
 vstep:[
  ['Bắt đầu',[['hub','home','Trang chính',''],['vs','flag','Đề thi & tính điểm','Cấu trúc đề, điểm nào ra B1, B2, C1'],
-  ['vsplan','route','Lộ trình 4 tuần','Bấm là mở đúng bài'],['vstest','clipboard','Đề VSTEP','4 đề đủ 4 kỹ năng: ôn từng câu hoặc thi thử bấm giờ']]],
+  ['vsplan','route','Lộ trình 4 tuần','Bấm là mở đúng bài'],['vstest','timer','Đề VSTEP','4 đề đủ 4 kỹ năng: ôn từng câu hoặc thi thử bấm giờ']]],
  ['4 kỹ năng',[['vslis','headphones','VSTEP Nghe','3 phần, 4 cái bẫy, quy trình nghe một lần'],['vsrea','book','VSTEP Đọc','8 dạng câu hỏi, chia 60 phút cho 4 bài'],
   ['vswri','pen','VSTEP Viết','Thư và bài luận, bài mẫu, vở viết bấm giờ'],['vsspk','mic','VSTEP Nói','Khung nói 3 phần, đề ngẫu nhiên, ghi âm']]],
  ['Nền tảng tiếng Anh',[['ngp','abc','Ngữ pháp A–Z','39 bài từ gốc, mỗi bài 6 câu kiểm tra'],['voc','library','Từ vựng & collocation','Cụm từ theo chủ đề, kho paraphrase'],
   ['pro','volume','Phát âm','Âm cuối, phụ âm kép, nhịp câu']]],
- ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi VSTEP và ngữ pháp, có giải thích'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
-  ['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi'],['tools','timer','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi']]]],
+ ['Luyện tập',[['drill','clipboard','Phòng bài tập','Bộ câu hỏi VSTEP và ngữ pháp, có giải thích'],['lib','bookmark','Bài đọc và nghe','Bài ngắn có giọng đọc, từ mới và câu hỏi'],['flash','layers','Thẻ nhớ','Cụm từ theo chủ đề, có giọng đọc'],
+  ['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi'],['tools','calc','Đồng hồ & công cụ','Đếm giờ thi, checklist ngày thi']]]],
 zh:[
- ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, cấp HSK, tài liệu nên có'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
+ ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, các cấp HSK, cách tự học'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
  ['Nền tảng',[['phatam','volume','Phát âm & pinyin','4 thanh, thanh mẫu, vận mẫu, biến điệu'],['chuhan','brush','Chữ Hán & bộ thủ','Xem thứ tự nét, tập tô, bộ thủ']]],
  ['Kiến thức',[['tuvung','library','Từ vựng HSK','HSK 1–2, công việc, xuất nhập khẩu'],['nguphap','abc','Ngữ pháp','Mỗi điểm có ví dụ nghe được và bài tập'],['hoithoai','chat','Hội thoại','Nghe cả bài, nói nhại theo']]],
  ['Luyện tập',[['luyentap','clipboard','Luyện tập','Nghe, chọn nghĩa, thanh điệu, xếp câu'],['the','layers','Thẻ nhớ','Theo bộ, mỗi nhóm 25 thẻ'],['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]]],
 jp:[
- ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, cấp JLPT, tài liệu nên có'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
+ ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, các cấp JLPT, cách tự học'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
  ['Nền tảng',[['kana','grid','Hiragana & Katakana','Nghe, xem cách viết, tập tô'],['phatam','volume','Phát âm','Nhịp, trường âm, âm ngắt, cao độ'],['kanji','brush','Kanji N5','Hán Việt, On/Kun, thứ tự nét']]],
  ['Kiến thức',[['tuvung','library','Từ vựng','N5, công việc IT, xuất nhập khẩu'],['nguphap','abc','Ngữ pháp','28 điểm N5 có ví dụ và bài tập'],['hoithoai','chat','Hội thoại','8 tình huống, nói nhại theo']]],
  ['Luyện tập',[['luyentap','clipboard','Luyện tập','Kana, kanji, nghe, trợ từ, xếp câu'],['the','layers','Thẻ nhớ','Theo bộ, mỗi nhóm 25 thẻ'],['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]]],
 ko:[
- ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, cấp TOPIK, tài liệu nên có'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
+ ['Bắt đầu',[['hub','home','Trang chính',''],['tongquan','target','Cần học những gì','Các kỹ năng, các cấp TOPIK, cách tự học'],['lotrinh','route','Lộ trình 12 tuần','Bấm là mở đúng bài']]],
  ['Nền tảng',[['hangul','grid','Bảng chữ Hangul','Nghe, tập tô, tự ghép âm tiết'],['phatam','volume','Phát âm & biến âm','3 loại phụ âm, quy tắc nối âm']]],
  ['Kiến thức',[['tuvung','library','Từ vựng','TOPIK I, công việc IT, xuất nhập khẩu'],['nguphap','abc','Ngữ pháp','Mỗi điểm có ví dụ nghe được và bài tập'],['hoithoai','chat','Hội thoại','Nghe cả bài, nói nhại theo']]],
  ['Luyện tập',[['luyentap','clipboard','Luyện tập','Hangul, nghe, tiểu từ, xếp câu'],['the','layers','Thẻ nhớ','Theo bộ, mỗi nhóm 25 thẻ'],['game','flame','Trò chơi Chuỗi từ','Gõ đúng để giữ chuỗi']]]]};
+
+/* tem của từng mục (img/tem-*.webp) · trang đề thi của từng môn */
+const TEM={home:'en-gioi',plan:'lotrinh',daily:'h-hen',lis:'nghe',rea:'doc',wt1:'h-hop',wt2:'viet',spk:'noi',pro:'phatam',ngp:'nguphap',gra:'en-tim',voc:'tuvung',drill:'baitap',lib:'truyen',flash:'the',game:'tro',test:'thi',track:'sodiem',tools:'congcu',
+ vs:'en-gioi',vsplan:'lotrinh',vstest:'thi',vslis:'nghe',vsrea:'doc',vswri:'viet',vsspk:'noi',
+ tongquan:'en-gioi',lotrinh:'lotrinh',phatam:'phatam',chuhan:'tapviet',kana:'bangchu',kanji:'tapviet',hangul:'bangchu',tuvung:'tuvung',nguphap:'nguphap',hoithoai:'hoithoai',doc:'truyen',luyentap:'baitap',the:'the',thithu:'thi'};
+const testPage=l=>l==='vstep'?'en/vstest':l==='en'?'en/test':l+'/luyentap';
 
 /* dựng mục lục bên trái. Các file sau tìm nút bằng .nb[data-t] / [data-zv] / [data-jv] / [data-kv] */
 const navGrp=g=>'<div class="navgrp">'+g+'</div>';
@@ -242,7 +251,7 @@ const Nav=(()=>{
     $$('.nb.on').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current')});b.classList.add('on');b.setAttribute('aria-current','page');
     $$('main>section.on').forEach(s=>s.classList.remove('on'));
     const t=$('#s-'+b.dataset.t);if(t)t.classList.add('on');
-    document.body.dataset.lang=l;document.body.dataset.home=home;document.body.classList.remove('navopen','down');
+    document.body.dataset.lang=l;document.body.dataset.home=document.documentElement.dataset.home=home;document.body.classList.remove('navopen','down');
     LS.set('tab',b.dataset.t);LS.set('lang',home);if(l==='en'&&!b.dataset.hub)store.set('hn_entab',b.dataset.t);
     push(r);scrollTo({top:0});
     /* báo cho phần khác sau khi mục đã vẽ xong nội dung */
@@ -308,6 +317,6 @@ function stackTables(scope){
 window.uiStack=stackTables;
 
 /* tải dữ liệu nặng khi cần (nét chữ). Dùng thẻ <script> nên mở bằng file:// vẫn chạy */
-const loadOnce=(()=>{const m={};return src=>m[src]||(m[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;
+const loadOnce=(()=>{const m={};return src=>m[src]||(m[src]=new Promise((ok,no)=>{const s=document.createElement('script'),v=(window.VER||{})[src];s.src=src+(v?'?v='+v:'');s.onload=ok;
   s.onerror=()=>{delete m[src];s.remove();no(new Error('Không tải được '+src))};document.head.appendChild(s)}))})();
 window.loadOnce=loadOnce;

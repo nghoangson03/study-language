@@ -5,55 +5,49 @@
    Cú pháp liên kết, thêm '|Nhãn' ở cuối để tự đặt chữ trên nút:
    Tiếng Anh            'lis>Bẫy #2' mở mục lis, cuộn tới tiêu đề/dòng bảng chứa chữ đó
                         'g:articles' bài Ngữ pháp A–Z · 'd:dist' bộ bài tập · 'f:Environment' bộ thẻ nhớ (f:ALL = tất cả)
-                        't:20' đồng hồ 20 phút · 'w:2' vở viết Task 2 · 's:drill' mở một mục · 'x:url' trang ngoài
+                        't:20' đồng hồ 20 phút · 'w:2' vở viết Task 2 · 's:drill' mở một mục
+                        'r:lib/sleep' bài đọc và nghe · 'r:test/en1-lis' thi thử, thêm '-on' là luyện · 'r:vstest/1-rea' đề VSTEP
    Trung · Nhật · Hàn   v:mục · v:mục>chữ · g:i điểm ngữ pháp · gf:i bài tập của điểm đó · q:dạng[/bộ từ] luyện tập
                         dl:i hội thoại · c:bộ thẻ nhớ · w:bộ từ vựng · b:mục@bộ_chọn bấm hộ một nút */
 const Plans=(()=>{
-const BBC='x:https://www.bbc.co.uk/learningenglish/english/features/6-minute-english|BBC 6 Minute English';
-const CAM='res>Cambridge IELTS 15|Lấy đề Cambridge';
 const MOCK='track>Sổ điểm mock test|Ghi điểm vào sổ';
 const ERR='track>Sổ lỗi|Mở sổ lỗi';
 const CLOCK='tools>Đồng hồ thi thật|Đồng hồ thi';
-const PAID='res>Việc phải trả tiền|Vì sao cần người sửa';
-const FREE='x:https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests|Đề thi thử miễn phí (British Council)';
-const FREE2='x:https://ielts.idp.com/prepare/free-ielts-practice-tests|Đề thi thử miễn phí (IDP)';
-const BDW='x:https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf|Band Descriptors Writing (PDF)';
-const BDS='x:https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf|Band Descriptors Speaking (PDF)';
 const MAP={
-'0-0':[FREE,'x:https://www.cambridge.org/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-17/ielts-17-academic-students-book-answers-audio-resource-bank|Mua Cambridge IELTS 17',CLOCK,MOCK],
-'0-1':[BDW,BDS,'wt2>4 tiêu chí|Tóm tắt tiêu chí Writing','spk>4 tiêu chí|Tóm tắt tiêu chí Speaking'],
+'0-0':['r:test/en1-lis','r:test/en1-rea','r:test/en1-wri','r:test/en1-spk',MOCK],
+'0-1':['wt2>Bảng tiêu chí Task 2','wt1>Bảng tiêu chí Task 1','spk>Bảng tiêu chí Speaking'],
 '0-2':['g:present','g:past','g:countable','g:articles'],
 '0-3':['f:Education','voc>Education|20 cụm Education'],
-'0-4':[BBC,'res>Tài liệu chính thức|Nguồn nghe miễn phí'],
-'1-0':['lis>Cấu trúc đề|Các dạng Part 1–4','d:lisnum'],
-'1-1':['d:spell',BBC],
+'0-4':['r:lib/phone','r:lib/flat','r:lib/back','r:lib/kitchen'],
+'1-0':['lis>Cấu trúc đề|Các dạng Part 1–4','d:lisnum','r:test/en1-lis-on'],
+'1-1':['r:lib/phone','r:lib/flat','r:lib/back','r:lib/kitchen'],
 '1-2':['lis>Bẫy #2|Chính tả & số nhiều','d:spell'],
-'1-3':['rea>Quản lý thời gian|Skimming & bấm giờ','d:para'],
+'1-3':['rea>Quản lý thời gian|Đọc lướt, đọc quét','r:lib/breakfast','r:lib/books','r:lib/walk','d:para'],
 '1-4':['f:Environment','voc>Environment|20 cụm Environment'],
 '2-0':['wt1>Bộ xương 4 đoạn|Bộ xương 4 đoạn','wt1>Ngôn ngữ mô tả xu hướng|Ngôn ngữ xu hướng'],
 '2-1':['wt1>Bài mẫu band 7.5|Bài mẫu line graph','w:1'],
 '2-2':['wt1>Bộ xương 4 đoạn|Cách viết overview','d:t1'],
-'2-3':['lis>Cấu trúc đề|Part 3–4 là gì','d:dist'],
+'2-3':['lis>Cấu trúc đề|Part 3–4 là gì','r:lib/fourday','r:lib/memory','d:dist'],
 '2-4':['f:Technology','voc>Technology|20 cụm Technology'],
 '3-0':['spk>Bộ câu hỏi Part 1|Câu hỏi Part 1','spk>Máy ghi âm|Máy ghi âm'],
 '3-1':['pro>Vấn đề 1|Rơi âm cuối'],
 '3-2':['wt1>Các loại đề khác|Pie, bar, table','w:1'],
-'3-3':[FREE,FREE2,CLOCK,MOCK],
+'3-3':['r:test/en2-lis','r:test/en2-rea',MOCK],
 '3-4':[ERR],
 '4-0':['rea>Dạng 1|Quy trình TFNG','d:tfng','d:ynng'],
 '4-1':['voc>Kho paraphrase|Kho paraphrase','d:para'],
-'4-2':['lis>Bẫy #1|Bẫy distractor','d:dist'],
+'4-2':['lis>Bẫy #1|Bẫy đổi ý','d:dist','r:vstest/1-lis'],
 '4-3':['t:20','wt1>Bộ xương 4 đoạn|Bộ xương Task 1'],
 '4-4':['spk>Bộ câu hỏi Part 1|Câu hỏi Part 1','spk>Máy ghi âm|Máy ghi âm'],
 '5-0':['rea>Dạng 2|Cách làm Headings','d:head'],
-'5-1':['t:19|Đồng hồ 1 passage','rea>Quản lý thời gian|Chia giờ Reading'],
+'5-1':['rea>Quản lý thời gian|Chia giờ Reading','r:vstest/1-rea'],
 '5-2':['lis>Map/plan labelling|Map & plan ở Part 2'],
 '5-3':['wt1>Process diagram|Process & map','g:passive'],
 '5-4':['f:Health','voc>Health|20 cụm Health'],
 '6-0':['wt2>5 dạng đề|5 dạng đề Task 2'],
 '6-1':['wt2>1 · Opinion|Bộ xương Opinion','w:2'],
 '6-2':['wt2>5 dạng đề|Mở bài & topic sentence','wt2>Cohesion thật sự|Câu chủ đề mạch lạc'],
-'6-3':['lis>Cấu trúc đề|Part 4 là gì','d:lisnum'],
+'6-3':['lis>Cấu trúc đề|Part 4 là gì','r:test/en2-lis-on','d:lisnum'],
 '6-4':['g:relative','g:conditionals','d:cond'],
 '7-0':['wt2>Cách nghĩ ra ý|6 góc nhìn sinh ý'],
 '7-1':['wt2>2 · Discussion|Bộ xương Discussion','w:2'],
@@ -62,28 +56,28 @@ const MAP={
 '7-4':['f:Work & Career','voc>Work & Career|20 cụm Work'],
 '8-0':['wt2>Cohesion thật sự|Cohesion band 7','d:link'],
 '8-1':['w:2','t:40'],
-'8-2':[PAID],
+'8-2':['w:2|Vở viết, nút Soát lỗi','wt2>Bảng tiêu chí Task 2','wt2>Tự chấm bài|Rubric 12 câu'],
 '8-3':['rea>Matching information|Cách làm matching info'],
 '8-4':['pro>Vấn đề 3|Âm θ ð l r'],
-'9-0':['t:30','lis>Bẫy #2|Chính tả & số nhiều','d:spell'],
-'9-1':['t:60','rea>Quản lý thời gian|Chia giờ Reading'],
+'9-0':['r:test/en2-lis-on','lis>Bẫy #2|Chính tả & số nhiều','d:spell'],
+'9-1':['r:vstest/2-rea','rea>Quản lý thời gian|Chia giờ Reading'],
 '9-2':['wt2>Tự chấm bài|Rubric 12 câu','w:2'],
 '9-3':['spk>Part 3 — nơi phân định|4 mẫu lập luận','spk>Bộ câu hỏi Part 3|Câu hỏi Part 3'],
 '9-4':['f:Crime & Law','voc>Crime & Law|20 cụm Crime & Law'],
-'10-0':[CLOCK,ERR,MOCK],
-'10-1':['w:1|Vở viết Task 1','w:2|Vở viết Task 2'],
+'10-0':['r:vstest/2-lis',ERR],
+'10-1':['r:test/en2-wri'],
 '10-2':['spk>Luyện Part 2|Cue card + đồng hồ'],
 '10-3':['rea>Multiple choice|Multiple choice','rea>Diagram / flow-chart|Diagram labelling'],
 '10-4':['f:Government & City','voc>Government & City|20 cụm Government'],
-'11-0':[FREE,CLOCK,MOCK,'tools>Máy tính band|Tính band'],
+'11-0':['r:test/en3-lis','r:test/en3-rea','r:test/en3-wri','r:test/en3-spk',MOCK],
 '11-1':['wt2>Tự chấm bài|Rubric 12 câu','gra>Phần A|4 lỗi mất điểm nhất','d:gram'],
-'11-2':[PAID],
+'11-2':['w:2|Vở viết, nút Soát lỗi','wt2>Bảng tiêu chí Task 2'],
 '11-3':['daily>Khung 120 phút|Chia lại giờ học'],
 '11-4':[ERR],
-'12-0':[CLOCK,MOCK],
+'12-0':['r:vstest/3-lis',MOCK],
 '12-1':['w:2','wt2>Tự chấm bài|Rubric 12 câu'],
-'12-2':['spk>Bộ câu hỏi Part 3|Câu hỏi để luyện','res>Việc phải trả tiền|Vì sao cần người thật'],
-'12-3':[BBC,'res>Nghe & đọc mở rộng|Nguồn nghe'],
+'12-2':['r:test/en1-spk','spk>Bộ câu hỏi Part 3|Câu hỏi để luyện'],
+'12-3':['r:lib/multi','r:lib/tourist'],
 '12-4':['f:Media & Culture','voc>Media & Culture|20 cụm Media'],
 '13-0':[ERR,'s:drill|Phòng bài tập'],
 '13-1':['w:2|Vở viết Task 2','w:1|Vở viết Task 1'],
@@ -92,59 +86,59 @@ const MAP={
 '13-4':['g:participle','g:cleft','d:pass'],
 '14-0':['voc>Cách học một cụm|Cách học một cụm','f:ALL'],
 '14-1':['voc>50 cụm|50 cụm Task 2','w:2'],
-'14-2':[CLOCK,MOCK],
-'14-3':['d:spell','lis>Cách luyện để lên 35+|Cách luyện nghe'],
+'14-2':['r:vstest/3-rea'],
+'14-3':['r:lib/interview','r:lib/multi','r:lib/tourist','d:spell'],
 '14-4':['f:ALL|Ôn thẻ nhớ'],
 '15-0':['wt1>Các loại đề khác|5 loại biểu đồ','w:1'],
 '15-1':['w:2'],
-'15-2':[PAID],
-'15-3':[CLOCK,MOCK],
+'15-2':['w:1|Vở viết Task 1','w:2|Vở viết Task 2','wt1>Bảng tiêu chí Task 1','wt2>Bảng tiêu chí Task 2'],
+'15-3':['r:vstest/4-lis'],
 '15-4':['spk>Part 3 — nơi phân định|Trả lời câu khó','spk>Máy ghi âm|Máy ghi âm'],
-'16-0':['t:22|Passage 3 · 22′','d:head','d:tfng'],
+'16-0':['r:lib/free','r:lib/tongue','r:lib/meat','r:lib/sky'],
 '16-1':['voc>Kho paraphrase|Kho paraphrase','d:para'],
 '16-2':['w:2'],
-'16-3':[CLOCK,MOCK],
-'16-4':['pro>Vấn đề 4|Nhịp & ngữ điệu'],
-'17-0':['t:30',ERR],
+'16-3':['r:vstest/4-rea'],
+'16-4':['pro>Vấn đề 4|Nhịp & ngữ điệu','r:lib/interview'],
+'17-0':['r:test/en1-lis-on','r:test/en2-lis-on','r:test/en3-lis-on',ERR],
 '17-1':['w:2'],
-'17-2':[CLOCK,MOCK],
+'17-2':['r:test/en1-rea'],
 '17-3':['spk>Luyện Part 2|Cue card + đồng hồ','spk>4 tiêu chí|4 tiêu chí chấm'],
 '17-4':['gra>Phần A|4 lỗi kinh điển','d:viet'],
-'18-0':[CLOCK,MOCK],
+'18-0':['r:test/en2-lis','r:test/en2-rea',MOCK],
 '18-1':['w:2','t:40'],
-'18-2':['spk>Bộ câu hỏi Part 3|Câu hỏi để luyện','res>Việc phải trả tiền|Vì sao cần người thật'],
-'18-3':[CLOCK,'rea>Quản lý thời gian|Chia giờ Reading'],
+'18-2':['r:test/en2-spk','r:test/en3-spk','spk>Bảng tiêu chí Speaking'],
+'18-3':['r:test/en3-rea'],
 '18-4':[ERR],
-'19-0':[FREE2,CLOCK,MOCK,'tools>Máy tính band|Tính band'],
-'19-1':['res>Trước ngày thi|Trước ngày thi'],
+'19-0':['r:test/en4-lis','r:test/en4-rea','r:test/en4-wri','r:test/en4-spk',MOCK],
+'19-1':['tools>Trước ngày thi'],
 '19-2':['wt2>5 dạng đề|5 dạng đề','w:2'],
 '19-3':['voc>50 cụm|50 cụm Task 2','d:coll'],
 '19-4':['spk>Part 2 — khung|Khung 2 phút','spk>Luyện Part 2|Cue card + đồng hồ'],
-'20-0':[CLOCK,MOCK],
-'20-1':['spk>Bộ câu hỏi Part 1|Part 1','spk>Luyện Part 2|Part 2','spk>Bộ câu hỏi Part 3|Part 3'],
+'20-0':['r:test/en1-lis','r:test/en1-rea','r:test/en1-wri',MOCK],
+'20-1':['r:test/en1-spk','spk>Bảng tiêu chí Speaking'],
 '20-2':['w:2|Vở viết Task 2','w:1|Vở viết Task 1'],
 '20-3':['f:ALL|Ôn thẻ nhớ cũ'],
 '20-4':['lis>Bẫy #2|Chính tả & số nhiều','d:spell'],
-'21-0':[CAM,CLOCK,MOCK],
-'21-1':['spk>Máy ghi âm|Máy ghi âm'],
+'21-0':['r:test/en3-lis','r:test/en3-rea','r:test/en3-wri',MOCK],
+'21-1':['r:test/en3-spk'],
 '21-2':['w:2'],
 '21-3':['w:2|Mở vở viết (bài đã lưu)'],
-'21-4':['x:https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/ielts-familiarisation-test|Thi thử trên máy (British Council)','x:https://ielts.idp.com/about/ielts-familiarisation-tests|Thi thử trên máy (IDP)'],
-'22-0':[CLOCK,MOCK],
+'21-4':['r:test/en4-wri'],
+'22-0':['r:test/en4-lis','r:test/en4-rea',MOCK],
 '22-1':[ERR,'s:drill|Phòng bài tập'],
 '22-2':['w:2|Vở viết Task 2','w:1|Vở viết Task 1'],
 '22-3':['spk>Máy ghi âm|Máy ghi âm','spk>Cách luyện Speaking|Luyện một mình'],
 '22-4':['tools>Checklist ngày thi|Checklist ngày thi'],
-'23-0':['res>Trước ngày thi|Trước ngày thi'],
-'23-1':[BBC,'res>Nghe & đọc mở rộng|Nguồn đọc'],
+'23-0':['tools>Trước ngày thi'],
+'23-1':['s:lib|Bài đọc và nghe'],
 '23-2':[ERR],
 '23-3':['tools>Checklist ngày thi|Checklist ngày thi'],
 '23-4':['tools>Checklist ngày thi|Checklist ngày thi']
 };
 const PHASE={1:['Nền','Tuần 1–4. Ngữ pháp lõi, 500 từ, làm quen dạng đề. Chưa quan tâm điểm.'],
   2:['Kỹ thuật','Tuần 5–12. Đánh từng dạng câu hỏi. Writing Task 1 xong, Task 2 vào form. Speaking Part 1–2.'],
-  3:['Cường độ','Tuần 13–20. 1 full test mỗi tuần và sổ lỗi. 3 bài Writing Task 2 mỗi tuần. Speaking Part 3.'],
-  4:['Mô phỏng','Tuần 21–24. 2 full test mỗi tuần đúng giờ thi. Tuần 24 giảm tải, giữ phong độ.']};
+  3:['Cường độ','Tuần 13–20. Mỗi tuần một phần thi bấm giờ và sổ lỗi. 3 bài Writing Task 2 mỗi tuần. Speaking Part 3.'],
+  4:['Mô phỏng','Tuần 21–24. Thi lại các đề đúng giờ, xem điểm lên bao nhiêu. Tuần 24 giảm tải, giữ phong độ.']};
 
 /* ---------- dữ liệu: đưa 4 lộ trình về một dạng ---------- */
 const name=t=>{const m=t.match(/^Tuần \d+ · ([\s\S]+)$/);return m?m[1]:t};
@@ -186,7 +180,8 @@ function set(l,k,v){const d=load(l);if(v)d[k]=true;else delete d[k];LS.set(KEY[l
 /* ---------- đọc cú pháp liên kết ---------- */
 const navIcon=(r,d)=>{const x=Nav.item(r);return x?x[1]:d},navName=r=>{const x=Nav.item(r);return x?x[2]:r};
 function parseEN(body){
-  if(body.startsWith('x:'))return{k:'x',v:body.slice(2),label:'Mở trang',ic:'ext'};
+  if(body.startsWith('r:')){const v=body.slice(2),[a,b]=v.split('/');if(a==='lib')return{k:'r',v,label:Lib.name(b)||b,ic:Lib.items.some(x=>x[0]===b&&x[2]==='n')?'headphones':'book'};
+    const [n,q,o]=b.split('-'),N={lis:['Listening','headphones'],rea:['Reading','book'],wri:['Writing','pen'],spk:['Speaking','mic']}[q];return{k:'r',v,label:(a==='vstest'?'VSTEP đề '+n:'Đề '+n.slice(2))+': '+N[0]+(o?' (luyện)':''),ic:N[1]}}
   const m=body.match(/^([gdftws]):(.*)$/);
   if(m){const k=m[1],v=m[2];
     if(k==='g'){const g=GA.find(x=>x.id===v);return{k,v,label:g?g.t:v,ic:'abc'}}
@@ -211,9 +206,8 @@ function parse(l,spec){const [body,label]=spec.split('|'),p=isEn(l)?parseEN(body
 /* ---------- mở một liên kết ---------- */
 function go(l,spec){
   const p=typeof spec==='string'?parse(l,spec):spec,sec=$('#s-'+(isEn(l)?p.v:l));
-  if(p.k==='x'){window.open(p.v,'_blank','noopener');return false}
   if(isEn(l)){
-    if(p.k==='g')gaOpen(p.v);else if(p.k==='d')Drill.open(p.v);else if(p.k==='f')Flash.open(p.v);
+    if(p.k==='r')Nav.open('en/'+p.v);else if(p.k==='g')gaOpen(p.v);else if(p.k==='d')Drill.open(p.v);else if(p.k==='f')Flash.open(p.v);
     else if(p.k==='t'){Nav.open('en/tools');Clock.set(+p.v);reveal($('#clockBox'))}
     else if(p.k==='w'){Nav.open('en/wt2');const s=$('#wtTask');s.value=p.v;s.dispatchEvent(new Event('change'));reveal($('#wt-pad'))}
     else{Nav.open('en/'+p.v);if(p.k==='h')reveal(findText(sec,p.txt))}
@@ -275,12 +269,12 @@ document.addEventListener('nav',e=>{const {route,home}=e.detail;if(cur&&(home!==
 
 /* ---------- cho kiểm tra: liệt kê liên kết không tìm thấy đích ---------- */
 window.plCheck=(l='en')=>{const bad=[],miss=[];W[l].forEach((w,i)=>w.x.forEach((t,j)=>{const k=i+'-'+j;if(!t.l.length)miss.push(k);t.l.forEach(s=>{const p=parse('en',s);
-  const ok=p.k==='h'?findText($('#s-'+p.v),p.txt):p.k==='d'?DRILLS[p.v]:p.k==='g'?GA.some(x=>x.id===p.v):p.k==='f'?Flash.has(p.v):p.k==='t'?$('#clockBox .tmr[data-m="'+p.v+'"]'):p.k==='s'?Nav.btn('en/'+p.v):p.k==='w'?$('#wt-pad'):p.k==='x';
+  const ok=p.k==='h'?findText($('#s-'+p.v),p.txt):p.k==='d'?DRILLS[p.v]:p.k==='g'?GA.some(x=>x.id===p.v):p.k==='f'?Flash.has(p.v):p.k==='t'?$('#clockBox .tmr[data-m="'+p.v+'"]'):p.k==='s'?Nav.btn('en/'+p.v):p.k==='w'?$('#wt-pad'):p.k==='r'?(/^lib/.test(p.v)?Lib.name(p.v.slice(4)):/^(test\/en[1-4]|vstest\/[1-4])-(lis|rea|wri|spk)(-on)?$/.test(p.v)):0;
   if(!ok)bad.push(k+' '+s)})}));return{bad,missing:miss}};
 window.cpCheck=l=>{const bad=[],sec=$('#s-'+l);W[l].forEach((w,i)=>w.x.forEach((t,j)=>t.l.forEach(s=>{const p=parse(l,s);
   Nav.open(l+'/'+(p.v||{g:'nguphap',gf:'nguphap',q:'luyentap',dl:'hoithoai',c:'the',w:'tuvung'}[p.k]),{quiet:true});
   const ok=p.k==='v'?!p.txt||findText(sec,p.txt):p.k==='g'?$$('.gram>details',sec)[p.i]:p.k==='gf'?$('[data-gfill="'+p.i+'"]',sec):
     p.k==='q'?$('[data-mode="'+p.mode+'"]',sec)&&(!p.deck||$('[data-d="'+p.deck+'"]',sec)):p.k==='dl'?$('#d-list [data-i="'+p.i+'"]',sec):p.k==='b'?$(p.sel,sec):$('[data-d="'+p.deck+'"]',sec);
   if(!ok)bad.push((i+1)+'.'+(j+1)+' '+s)})));return bad};
-return{W,stat,week,go,run,parse,page,mount,doing,back}})();
+return{W,stat,at,set,week,go,run,parse,page,mount,doing,back}})();
 window.Plans=Plans;

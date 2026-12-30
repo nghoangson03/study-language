@@ -52,7 +52,7 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
 /* điện thoại xoay ngang: hai thanh mỏng lại. Rộng từ 560px để không nhầm với màn dọc đang mở bàn phím */
 @media (min-width:560px) and (max-width:1099px) and (max-height:480px){
   :root{--topbar:3rem;--tabbar:calc(2.75rem + env(safe-area-inset-bottom))}
-  #tb-menu .cell{--s:1.875rem}
+  #tb-menu .pic{--s:1.875rem}
   #tabbar button{flex-direction:row;gap:.5rem}
   .tb-t small{display:none}
   main{padding-top:1rem}
@@ -112,30 +112,26 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   table.stk td.fl::before{display:block;line-height:1.5;font-weight:400}
 
   /* ---------- trang chính ---------- */
-  main:has(#s-hub.on){padding-top:.75rem}
-  .langs{margin-bottom:.75rem}
-  .cover{gap:.625rem;padding:.75rem .75rem .75rem 1.875rem}
-  .cover::after{width:1.125rem}
-  .nhan{padding:.55rem 1rem .75rem}
-  .nhan::before{inset:.3rem}
-  .nhan h1{font-size:1.5rem;line-height:1.9;margin:0 0 .4rem}
-  .nhan dl{font-size:.875rem;gap:.2rem}
-  .nhan dl div{grid-template-columns:4.5rem minmax(0,1fr);padding-bottom:.15rem}
-  .wod{padding:.5rem .875rem .75rem}
-  .wod-h{margin-bottom:.35rem;font-size:.9375rem}
-  .wod-cells .cell{--s:2.75rem}
-  .wod-cells .cell.sm{--s:2.25rem}
-  .wod-line{font-size:1.25rem;line-height:3rem;background-size:100% 200%,100% 3rem;background-position:0 2.1rem,0 .25rem;background-image:linear-gradient(var(--sheet-red) 1px,transparent 1px),repeating-linear-gradient(var(--sheet-line) 0 1px,transparent 1px .6rem)}
-  .wod-i{margin-top:.6rem;gap:.7rem}
-  .hub-2{grid-template-columns:minmax(0,1fr);margin-top:1.5rem;gap:1.75rem}
-  .hub-q{order:-1}
-  .quick{grid-template-columns:1fr 1fr;margin-top:.6rem}
-  .quick button{align-items:flex-start;gap:.65rem;padding:.75rem .8rem;line-height:1.35}
-  .quick button:last-child:nth-child(odd){grid-column:1/-1}
-  .quick .i{margin-top:.05rem;width:1.3125rem;height:1.3125rem}
+  main:has(#s-hub.on){padding-top:.5rem}
+  .ve{margin-inline:calc(var(--gx)*-.25)}
+  .ve-p header{inset:1.125rem 22% auto 1.125rem}
+  .ve-p p{font-size:.9375rem;margin-top:.35rem}
+  .ve-c{padding:1.375rem 1.125rem 1.125rem}
+  .ve-c h2{font-size:1.1875rem;margin:.3rem 0 .95rem}
+  .ve-b{margin-top:1.125rem}
+  .quick{grid-template-columns:1fr 1fr;gap:.625rem}
+  .quick button{min-height:0;flex-direction:column;align-items:flex-start;gap:.5rem;padding:.8rem .8rem .85rem}
+  .quick img{width:3.375rem;height:3.375rem}
   .quick b{font-size:.9375rem}
-  .quick small{font-size:.8125rem;line-height:1.4;margin-top:.1rem}
-  .ml{margin-top:2.25rem}
+  .quick small{font-size:.8125rem}
+  .wod-cells .cell{--s:3.25rem}
+  .wod-cells .cell.sm{--s:2.625rem}
+  .alb{margin-top:2.25rem}
+  .alb-g{display:block;padding:1.125rem 0}
+  .alb-g h3{margin:0 0 .75rem;font-size:1.0625rem}
+  .alb-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.125rem .875rem}
+  .tm b{font-size:.875rem;margin-top:.5rem;font-weight:600;line-height:1.3}
+  .tm small{font-size:.75rem}
 
   /* ---------- lộ trình: các nút của một việc nằm một hàng ---------- */
   .task .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--gz));padding-inline:var(--gz);overscroll-behavior-x:contain}
@@ -326,8 +322,8 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   .gm-play{display:flex;flex-direction:column;height:100%;padding-bottom:calc(.75rem + env(safe-area-inset-bottom))}
   .gm-play>*{flex:none}
   /* nền tối: thẻ chữ cũng tối, không để cả mảng giấy trắng lớn gây chói */
-  html:not([data-theme]) .gm-card{--sheet:var(--bg2);--pen:var(--tx);border:1px solid var(--line)}
-  html:not([data-theme]) .gm-mult{color:var(--warn)}
+  html[data-theme="dark"] .gm-card{--sheet:var(--bg2);--pen:var(--tx);border:1px solid var(--line)}
+  html[data-theme="dark"] .gm-mult{color:var(--warn)}
   .gm-play .gm-time{margin-top:.35rem}
   .gm-play .gm-chain{min-height:2.25rem;margin:.6rem 0 0}
   .gm-play .gm-chain:empty{display:none}
@@ -369,7 +365,6 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   }
 }
 @media (max-width:359px){
-  .quick{grid-template-columns:1fr}
   .gm-form .btn{min-width:0;padding-inline:.8rem}
 }
 
@@ -407,24 +402,17 @@ dialog,#navlist,#se-list,.qz-p{overscroll-behavior:contain}
   button,#tabbar,#topbar,.navset{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   button,a,label,summary{touch-action:manipulation}
   /* thanh dưới: mục đang mở có nền sau biểu tượng */
-  #tabbar button{gap:.2rem;transition:color .15s}
-  #tabbar .i{box-sizing:content-box;padding:.2rem 1rem;border-radius:99px;transition:background .15s}
-  #tabbar button[aria-current="true"] .i{background:color-mix(in srgb,var(--ac) 18%,transparent)}
-  #tabbar button:active .i{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+  #tabbar button{gap:.15rem;transition:color .15s}
+  #tabbar .i{box-sizing:content-box;padding:.2rem .9rem;border-radius:99px;transition:background .15s}
+  #tabbar button[aria-current="true"]{color:var(--tx);font-weight:700}
+  #tabbar button[aria-current="true"] .i{background:var(--btn);color:var(--btn-tx)}
+  #tabbar button:active .i{background:color-mix(in srgb,var(--btn) 22%,transparent)}
 }
 @media (max-width:1099px) and (prefers-reduced-motion:no-preference){
   main>section.on{animation:page-in .18s ease-out}
   @keyframes page-in{from{opacity:0;transform:translateY(6px)}}
 }
-@media (max-width:719px){
-  /* mục lục ở trang chính: mỗi nhóm một khung, mỗi mục một hàng bấm */
-  .ml-g{margin-bottom:1.25rem}
-  .ml-g h3{margin:0 0 .4rem;padding-left:.25rem;border:0}
-  .ml-g .ml-i{display:block;width:100%;margin:0;padding:.7rem 2.25rem .7rem .875rem;min-height:3.25rem;border:1px solid var(--line);border-top-width:0;border-radius:0;
-    background:var(--bg2) linear-gradient(var(--line2),var(--line2)) no-repeat right 1rem center/0 0;position:relative;text-align:left}
-  .ml-g h3+.ml-i{border-top-width:1px;border-radius:12px 12px 0 0}
-  .ml-g .ml-i:last-child{border-radius:0 0 12px 12px}
-  .ml-g .ml-i::after{content:"";position:absolute;right:1rem;top:50%;width:.45rem;height:.45rem;border:solid var(--tx2);border-width:1.5px 1.5px 0 0;transform:translateY(-50%) rotate(45deg)}
-  .ml-g .ml-i:active{background-color:var(--line)}
-  .ml-g .ml-l i{border:0}
-}
+@media (prefers-reduced-motion:no-preference){.ve-c.doi>*{animation:page-in .25s ease-out both}}
+
+/* Trung, Nhật, Hàn chưa có đề thi thử: thanh dưới còn 4 nút */
+body:is([data-home="zh"],[data-home="jp"],[data-home="ko"]) #tabbar [data-tab="test"]{display:none}

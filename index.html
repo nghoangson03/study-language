@@ -5,32 +5,59 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Học Ngoại Ngữ · Anh · Trung · Nhật · Hàn</title>
 <meta name="description" content="Tự học tiếng Anh IELTS và VSTEP, tiếng Trung HSK, tiếng Nhật JLPT, tiếng Hàn TOPIK: lộ trình theo tuần, bài học, bài tập có giải thích, thẻ nhớ và trò chơi từ vựng.">
-<meta name="theme-color" content="#141a18">
+<meta name="theme-color" content="#e8f5f9">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Học Ngoại Ngữ">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script>
 /* đặt màu và cỡ chữ trước khi vẽ để trang không nháy */
 (function(){var d=document.documentElement;function g(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
-var t=g('i7_theme','dark');if(t==='light'||t==='paper')d.dataset.theme=t;d.style.setProperty('--zoom',g('i7_zoom',1));
+var t=g('i7_theme','light');if(t==='dark'||t==='paper')d.dataset.theme=t;d.style.setProperty('--zoom',g('i7_zoom',1));
+var h=(location.hash.slice(1)||g('i7_lang','en')).split('/')[0];if(h==='en'&&location.hash.indexOf('/')>0&&g('i7_entrack','en')==='vstep')h='vstep';d.dataset.home=/^(en|vstep|zh|jp|ko)$/.test(h)?h:'en';
 /* thông tin để thêm trang ra màn hình chính; mở từ file trên máy thì không dùng được nên bỏ qua */
 if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}})();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3f9e'/%3E%3Crect x='11' y='11' width='42' height='42' rx='3' fill='%23fbfaf4'/%3E%3Cg stroke='%23c9574a' stroke-width='1.5' stroke-dasharray='3 2.5'%3E%3Cpath d='M32 11v42M11 32h42'/%3E%3C/g%3E%3Cpath d='M21 45 31 18h3l10 27M25 36h15' fill='none' stroke='%23212c5e' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Playwrite+VN:wght@100..400&display=swap">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=729dbd92">
-<link rel="stylesheet" href="css/shell.css?v=d694a55d">
+<link rel="icon" type="image/png" href="img/icon-64.png">
+<style id="fonts">
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/tieu-de.woff2?v=fdd48385) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/chu-400.woff2?v=1cf84032) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chu-500.woff2?v=8284a7ec) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chu-600.woff2?v=7df7f1f4) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700 800;font-display:swap;src:url(fonts/chu-700.woff2?v=c8b318dc) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Literata";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/doc.woff2?v=aa3a3818) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Literata";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/doc-i.woff2?v=dc043ff3) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Playwrite VN";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/but.woff2?v=3e70b7c7) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/pinyin.woff2?v=15b34ae2) format("woff2");unicode-range:U+0-2e7f}
+@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/han.woff2?v=4fe3d687) format("woff2");unicode-range:U+2e80-2fdf,U+3000-3007,U+3010-303f,U+3400-9fff,U+ff00-ffef}
+@font-face{font-family:"Noto Sans JP";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/nhat.woff2?v=c6dc9e31) format("woff2");unicode-range:U+2e80-9fff,U+ff00-ffef}
+@font-face{font-family:"Klee One";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/kyo.woff2?v=3550987a) format("woff2");unicode-range:U+2e80-9fff,U+ff00-ffef}
+@font-face{font-family:"Noto Sans KR";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/hanquoc.woff2?v=a0986577) format("woff2");unicode-range:U+1100-11ff,U+3000-303f,U+3130-318f,U+ac00-d7af,U+ff00-ffef}
+@font-face{font-family:"Gowun Dodum";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/gowun.woff2?v=ae9ec6f1) format("woff2");unicode-range:U+1100-11ff,U+3000-303f,U+3130-318f,U+ac00-d7af,U+ff00-ffef}
+</style>
+<link rel="stylesheet" href="css/base.css?v=54056533">
+<link rel="stylesheet" href="css/shell.css?v=977bd033">
 <link rel="stylesheet" href="css/study.css?v=4d5e7f66">
 <link rel="stylesheet" href="css/cjk.css?v=07b4db0d">
-<link rel="stylesheet" href="css/phone.css?v=01e7f5e2" media="(max-width:1099px),(hover:none)">
-<script defer src="js/core.js?v=509e4be6"></script>
-<script defer src="js/en-data.js?v=5736e0fc"></script>
+<link rel="stylesheet" href="css/phone.css?v=5d5d6de3" media="(max-width:1099px),(hover:none)">
+<link rel="stylesheet" href="css/exam.css?v=201be46b">
+<script id="ver">window.VER={"js/fig.js":"cb23e1d6","js/soat.js":"4bb9cf5e","data/cues.js":"89dbe9e9","data/de-en1.js":"eba6d12f","data/de-en2.js":"21b90316","data/de-en3.js":"6e27c2eb","data/de-en4.js":"b75ae60a","data/dict-en.js":"6c5a2451","data/hanzi-strokes.js":"ed32a53c","data/kana-strokes.js":"5933c0b5","data/lib-en1.js":"e32e2920","data/lib-en2.js":"e9302288","data/rubric-en.js":"f38f33a6","data/tieng-tu.js":"ca7fc060"}</script>
+<script>
+/* một tệp chính tải hỏng thì trang sẽ thiếu bài: tự tải lại một lần, vẫn hỏng thì báo */
+addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="SCRIPT"||!t.defer||window.hong)return;window.hong=1;var k="hn_tailai",n=0;try{n=+sessionStorage.getItem(k)||0}catch(x){}
+if(Date.now()-n>60000&&navigator.onLine){try{sessionStorage.setItem(k,Date.now())}catch(x){}location.reload();return}
+var b=document.createElement("div");b.setAttribute("role","alert");b.style.cssText="position:fixed;inset:auto 1rem 1rem;z-index:999;padding:1rem;border-radius:.75rem;background:#7a1f1f;color:#fff;font:500 1rem/1.5 sans-serif";b.innerHTML="Trang tải chưa đủ do mạng yếu. <button type=\"button\" onclick=\"location.reload()\" style=\"margin-left:.5rem;padding:.4rem .9rem;border:0;border-radius:.5rem;font:inherit\">Tải lại</button>";(document.body||document.documentElement).appendChild(b)},true);
+</script>
+<script defer src="js/core.js?v=8bbe2cf8"></script>
+<script defer src="js/track.js?v=b8a2afbd"></script>
+<script defer src="js/en-data.js?v=21e6fdb4"></script>
+<script defer src="data/tu-en.js?v=83002669"></script>
 <script defer src="data/vstep-en.js?v=d84ebdf5"></script>
 <script defer src="data/vstep-de.js?v=ec168984"></script>
 <script defer src="js/quiz.js?v=e219a758"></script>
-<script defer src="js/en.js?v=21157af0"></script>
-<script defer src="js/vstep.js?v=03d1a647"></script>
+<script defer src="js/en.js?v=f1808788"></script>
+<script defer src="js/vstep.js?v=5c52a19d"></script>
+<script defer src="js/exam.js?v=91b2a715"></script>
+<script defer src="js/dict.js?v=15da857a"></script>
+<script defer src="js/lib.js?v=daf7d341"></script>
 <script defer src="js/cjk-kit.js?v=65085087"></script>
 <script defer src="data/figures-zh.js?v=acc5ef76"></script>
 <script defer src="data/figures-jp.js?v=f944c023"></script>
@@ -40,13 +67,12 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <script defer src="js/ko.js?v=398fc0d3"></script>
 <script defer src="data/grammar-en.js?v=519aecf7"></script>
 <script defer src="js/grammar.js?v=0bf177e3"></script>
-<script defer src="js/resources.js?v=29ed5aad"></script>
-<script defer src="js/plans.js?v=349b6060"></script>
+<script defer src="js/plans.js?v=db685362"></script>
 <script defer src="js/game.js?v=43cdb42a"></script>
-<script defer src="js/hub.js?v=462e8ab2"></script>
+<script defer src="js/hub.js?v=3b675a16"></script>
 <script defer src="js/search.js?v=32051866"></script>
-<script defer src="js/settings.js?v=2b84c7c5"></script>
-<script defer src="js/app.js?v=33341f4f"></script>
+<script defer src="js/settings.js?v=0f5eb1c6"></script>
+<script defer src="js/app.js?v=bb467fbd"></script>
 </head>
 <body data-lang="en">
 <a class="skip" href="#main">Tới nội dung chính</a>
@@ -63,6 +89,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15 9.3a3.8 3.8 0 0 1 0 5.4"/><path d="M17.8 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
 <symbol id="i-abc" viewBox="0 0 24 24"><path d="m2.5 17.5 4.8-12 4.8 12"/><path d="M4.2 13.3h6.2"/><circle cx="17.5" cy="14" r="3.5"/><path d="M21 10.5v7"/></symbol>
 <symbol id="i-spell" viewBox="0 0 24 24"><path d="m4 13.5 4-10 4 10"/><path d="M5.4 10h5.2"/><path d="m10.5 17.5 3.2 3.2 7-8"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></symbol>
 <symbol id="i-library" viewBox="0 0 24 24"><path d="M4.5 4v16"/><path d="M8.8 7.5V20"/><path d="M13 5v15"/><path d="m16.2 5.5 3.8 14"/></symbol>
 <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.8" width="14" height="15.7" rx="2"/><path d="M9 6V3.5h6V6"/><path d="m8.7 13.3 2.3 2.3 4.3-4.8"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><rect x="3.8" y="8" width="12.7" height="12" rx="2"/><path d="M8 4.5h10a2 2 0 0 1 2 2v9.8"/></symbol>
@@ -85,6 +112,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18.5 14v4.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5H10"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/></symbol>
 <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7.5H7c5 0 5 9 10 9h3.5M3.5 16.5H7c1.5 0 2.6-.8 3.5-2M20.5 7.5H17c-1.5 0-2.6.8-3.5 2"/><path d="m18 5 2.5 2.5L18 10M18 14l2.5 2.5L18 19"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4v4.5H9"/></symbol>
@@ -112,7 +140,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <!-- thanh trên: điện thoại và máy tính bảng -->
 <header id="topbar">
   <button type="button" class="ib" id="tb-back" hidden><svg class="i"><use href="#i-back"/></svg></button>
-  <button type="button" id="tb-menu" aria-label="Mở mục lục và đổi thứ tiếng" aria-expanded="false" aria-controls="nav"><span class="cell"></span></button>
+  <button type="button" id="tb-menu" aria-label="Mở mục lục và đổi thứ tiếng" aria-expanded="false" aria-controls="nav"><span class="pic"></span></button>
   <div class="tb-t"><small id="tb-sub"></small><b id="tb-title"></b></div>
   <button type="button" class="ib" data-ui="search" aria-label="Tìm bài học, từ vựng"><svg class="i"><use href="#i-search"/></svg></button>
   <button type="button" class="ib" data-ui="settings" aria-label="Cài đặt"><svg class="i"><use href="#i-settings"/></svg></button>
@@ -120,11 +148,11 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 
 <!-- 5 môn: tiếng Anh chia IELTS và VSTEP -->
 <nav id="rail" aria-label="Chọn môn học">
-  <button type="button" data-subj="en"><span class="cell" data-l="en">Aa</span><b>IELTS</b></button>
-  <button type="button" data-subj="vstep"><span class="cell" data-l="vstep">B2</span><b>VSTEP</b></button>
-  <button type="button" data-subj="zh"><span class="cell" data-l="zh">中</span><b>Trung</b></button>
-  <button type="button" data-subj="jp"><span class="cell" data-l="jp">あ</span><b>Nhật</b></button>
-  <button type="button" data-subj="ko"><span class="cell" data-l="ko">한</span><b>Hàn</b></button>
+  <button type="button" data-subj="en"><span class="pic" data-l="en"></span><b>IELTS</b></button>
+  <button type="button" data-subj="vstep"><span class="pic" data-l="vstep"></span><b>VSTEP</b></button>
+  <button type="button" data-subj="zh"><span class="pic" data-l="zh"></span><b>Trung</b></button>
+  <button type="button" data-subj="jp"><span class="pic" data-l="jp"></span><b>Nhật</b></button>
+  <button type="button" data-subj="ko"><span class="pic" data-l="ko"></span><b>Hàn</b></button>
   <span class="sp"></span>
   <button type="button" class="ru" data-ui="settings"><svg class="i"><use href="#i-settings"/></svg><b>Cài đặt</b></button>
 </nav>
@@ -215,7 +243,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   <b>diệt lỗi lặp lại</b> (ghi vào <a href="#en/track" data-go="track">sổ lỗi</a>).</div>
 
   <h2>4&nbsp;· Chẩn đoán: bạn đang ở đâu?</h2>
-  <p>Trước khi vào tuần 1, làm 1 bài full test (Cambridge IELTS 17 hoặc 18, Test 1) đúng giờ, không dừng.
+  <p>Trước khi vào tuần 1, làm trọn <a href="#en/test" data-route="en/test">đề 1</a> đúng giờ, không dừng.
   Ghi điểm vào <a href="#en/track" data-go="track">sổ điểm thi thử</a>. Sau đó chọn nhánh:</p>
   <div class="grid g3">
     <div class="card"><h4>Nếu bạn ở 4.5–5.5</h4>
@@ -225,15 +253,15 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
       <p class="mini">Đúng nhóm mà lộ trình này thiết kế cho. Vấn đề của bạn là <b>độ chính xác</b> và Writing.
       Đi đúng 24 tuần bên dưới.</p></div>
     <div class="card"><h4>Nếu bạn ở 6.5–7.0</h4>
-      <p class="mini">Bạn cần <b>đệm</b>, không cần học lại. Rút xuống 12 tuần: 1 full test/tuần + 3 bài Writing/tuần
-      có người sửa + speaking ghi âm hằng ngày. Mục tiêu 7.5.</p></div>
+      <p class="mini">Bạn cần <b>đệm</b>, không cần học lại. Rút xuống 12 tuần: mỗi tuần 1 phần thi bấm giờ + 3 bài Writing
+      có soát lỗi và tự chấm + speaking ghi âm hằng ngày. Mục tiêu 7.5.</p></div>
   </div>
 </section>
 
 <!-- ================= PLAN ================= -->
 <section id="s-plan">
   <div class="top"><h1>Lộ trình 24 tuần</h1></div>
-  <p class="sub">Bấm nút dưới mỗi việc để mở đúng bài học, bài tập hoặc công cụ. Làm xong thì đánh dấu, tiến độ tự lưu trên máy bạn. Không cần hoàn hảo, cần <b>không nghỉ quá 2 ngày liền</b>.</p>
+  <p class="sub">Bấm nút dưới mỗi việc để mở đúng bài học, bài tập hoặc công cụ. Làm xong thì đánh dấu, tiến độ tự lưu trên máy bạn.</p>
   <div class="plan-host" id="planWrap" data-plan="en"></div>
 
   <h2>Mốc kiểm tra (không đạt thì điều chỉnh, đừng đi tiếp)</h2>
@@ -245,7 +273,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
         <td>Cắt bớt luyện Reading, dồn cho Writing — đây là điểm hay bị nghẽn</td></tr>
     <tr><td>Hết tuần 20</td><td>L 30+&nbsp;· R 30+&nbsp;· Writing được đánh giá 6.5&nbsp;· Speaking 6.5</td>
         <td>Đừng đặt lịch thi tháng 6. Dời 4–6 tuần, rẻ hơn nhiều so với thi lại</td></tr>
-    <tr><td>Tuần 22</td><td>2 full test liên tiếp ≥ mục tiêu</td><td>Đặt lịch thi ngay khi đạt — phong độ có hạn sử dụng</td></tr>
+    <tr><td>Tuần 22</td><td>2 lần thi thử liên tiếp ≥ mục tiêu</td><td>Đặt lịch thi ngay khi đạt — phong độ có hạn sử dụng</td></tr>
   </table></div>
 
   <div class="note v"><b>Nguyên tắc phân bổ thời gian theo tháng.</b> Tháng 1–2 dồn 60% cho input (nghe + đọc + từ vựng)
@@ -281,10 +309,9 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <li>Lặp A-B-C-A-B-C. Không có ngày nào "chỉ đọc lý thuyết".</li>
   </ul>
 
-  <h3>Input thụ động (miễn phí, không tính vào 2 giờ)</h3>
-  <p>Đây là thứ tạo ra khác biệt giữa người 6.5 mãi mãi và người lên 7.5. Mỗi ngày thêm 30–60 phút nghe <i>trong lúc
-  làm việc khác</i>: 6 Minute English (BBC), TED-Ed, The Economist Podcasts, hoặc bất cứ podcast học thuật nào bạn thấy hay.
-  Yêu cầu duy nhất: <b>tiếng Anh, không phụ đề tiếng Việt</b>.</p>
+  <h3>Nghe thêm lúc rảnh (không tính vào 2 giờ)</h3>
+  <p>Mở lại các bài đã học trong <a href="#en/lib" data-route="en/lib">Bài đọc và nghe</a> khi đi đường hoặc làm việc nhà, ẩn chữ đi. Nghe lại bài cũ
+  tới khi hiểu trọn mà không cần nhìn chữ có ích hơn nghe bài mới mà chỉ hiểu một nửa.</p>
 
   <div class="note"><b>Quy tắc 3 lần nghe.</b> Với mỗi đoạn audio: (1) nghe làm bài, (2) nghe lại chỗ sai mà
   <i>không</i> xem transcript — 80% trường hợp bạn sẽ tự nghe ra, đó là bài tập thật, (3) mở transcript, tô đỏ chỗ
@@ -480,9 +507,8 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   </table></div>
 
   <h2>Đọc mở rộng — phần không ai thấy nhưng quyết định điểm</h2>
-  <p>Ở band 6.5, thứ giới hạn bạn là <b>tốc độ hiểu</b>, không phải kỹ thuật. Mỗi ngày đọc 1 bài dài tiếng Anh
-  ngoài đề thi (không tra từ liên tục, chỉ tra 3–5 từ quan trọng nhất): The Guardian long reads, Aeon, National
-  Geographic, BBC Future, Scientific American. Đây đúng phong cách văn của IELTS Academic.</p>
+  <p>Ở band 6.5, thứ giới hạn bạn là <b>tốc độ hiểu</b>, không phải kỹ thuật. Đọc thêm ngoài đề thi: mở
+  <a href="#en/lib" data-route="en/lib">Bài đọc và nghe</a>, chọn bài mức Vừa hoặc Khó, đọc một mạch rồi mới chạm vào từ để tra, mỗi bài chỉ tra 3–5 từ quan trọng nhất.</p>
   <div class="note g"><b>Cách phân tích bài Reading sau khi làm (7 phút mà nhiều người bỏ qua).</b>
   Với <i>mỗi</i> câu sai, viết ra 3 dòng: (1) đáp án đúng nằm ở dòng nào, (2) bài đã paraphrase từ khoá thành gì,
   (3) mình đã bị lừa vì lý do gì (trùng từ / bỏ qua từ hạn định / hết giờ / không biết từ). Sau 3 tuần bạn sẽ thấy
@@ -589,6 +615,9 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   </table></div>
 
   <div class="ex-box"><h3>Bài tập: nâng cấp câu Task 1</h3><p class="mini">Chọn cách viết tốt hơn cho band 7.</p><div id="drillT1"></div></div>
+  <h3>Bảng tiêu chí Task 1, band 4 đến 9</h3>
+  <div class="tc" data-tc="w1"></div>
+
 </section>
 
 <!-- ================= WT2 ================= -->
@@ -715,6 +744,9 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   <h2>Tự chấm bài của mình — 12 câu hỏi</h2>
   <div id="wt2Rubric"></div>
 
+  <h3>Bảng tiêu chí Task 2, band 4 đến 9</h3>
+  <div class="tc" data-tc="w2"></div>
+
   <h2 id="wt-pad">Vở viết có đếm từ &amp; đồng hồ</h2>
   <div class="pad">
     <div class="pad-bar">
@@ -728,7 +760,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <div id="wtPromptBox" class="pad-topic" hidden></div>
     <textarea id="wtPad" lang="en" spellcheck="false" aria-label="Bài viết" placeholder="Viết bài ở đây. Không tra từ điển trong lúc bấm giờ: viết sai cũng viết cho hết bài, rồi mới sửa."></textarea>
     <div class="pad-foot"><span id="wtCount" class="pad-count">0 từ</span><span class="mini" id="wtMsg"></span><span class="sp"></span>
-      <button type="button" class="btn gh sm" id="wtNew">Trang mới</button><button type="button" class="btn sm" id="wtSave">Lưu bản nháp</button></div>
+      <button type="button" class="btn gh sm" data-soat="wtPad" data-task="wtTask">Soát lỗi</button><button type="button" class="btn gh sm" id="wtNew">Trang mới</button><button type="button" class="btn sm" id="wtSave">Lưu bản nháp</button></div>
   </div>
   <div id="wtDrafts"></div>
 </section>
@@ -832,6 +864,9 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <tr><td>Cần nói vòng vì thiếu từ</td><td><i>I don't know the exact word for it, but it's the kind of thing that …</i>
       → chính đây là biểu hiện của band 7 Lexical Resource</td></tr>
   </table></div>
+  <h3>Bảng tiêu chí Speaking, band 4 đến 9</h3>
+  <div class="tc" data-tc="sp"></div>
+
   <h3>Bộ câu hỏi Part 3</h3><div id="p3bank"></div>
 
   <h2>Cách luyện Speaking khi không có bạn học</h2>
@@ -839,9 +874,9 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <li><b>Ghi âm bắt buộc.</b> Nói mà không nghe lại thì bạn đang luyện <i>lặp lại chính lỗi của mình</i>.
     Dùng máy ghi âm dưới đây, nghe lại và ghi ra: chỗ ngừng lâu&nbsp;· từ lặp&nbsp;· âm cuối bị rơi&nbsp;· lỗi thì.</li>
     <li><b>Nói to, không nói thầm.</b> Bộ máy phát âm cần luyện cơ, không phải luyện ý nghĩ.</li>
-    <li><b>Bắt chước (shadowing) 5 phút/ngày</b> một podcast — chép nhịp và ngữ điệu, không chép giọng.</li>
-    <li><b>Tuần 13 trở đi: cần người thật.</b> Ít nhất 1 buổi/tuần với giáo viên hoặc bạn cùng trình để bị hỏi bất ngờ.
-    Tự nói một mình không tạo được áp lực Part 3.</li>
+    <li><b>Nói đuổi 5 phút/ngày.</b> Mở một bài trong <a href="#en/lib" data-route="en/lib">Bài đọc và nghe</a>, nói theo ngay sau giọng đọc: chép nhịp và ngữ điệu, không chép giọng.</li>
+    <li><b>Tuần 13 trở đi: tập bị hỏi bất ngờ.</b> Vào phần Speaking của <a href="#en/test" data-route="en/test">Đề thi IELTS</a>, nghe câu hỏi là trả lời ngay, không dừng lại chuẩn bị.
+    Nói xong nghe lại bản ghi và tự chấm theo bảng tiêu chí.</li>
   </ol>
   <h3>Máy ghi âm</h3>
   <div id="recBox"></div>
@@ -1091,6 +1126,23 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 
   <h2>Checklist ngày thi</h2>
   <div id="examChk" class="checks"></div>
+
+  <h2>Nên tránh</h2>
+  <ul>
+    <li><b>"Bài mẫu band 9" để học thuộc</b> — examiner nhận ra ngay và hạ Task Response.</li>
+    <li><b>Đề "dự đoán"/đề tủ</b> — mất thời gian, và đề Task 2 xoay quanh một số nhóm chủ đề lặp lại nên học theo chủ đề hiệu quả hơn.</li>
+    <li><b>Tin điểm do máy chấm Writing.</b> Máy bắt lỗi ngữ pháp thì tốt; band thì tự so với bảng tiêu chí.</li>
+    <li><b>Dồn 3 đề một ngày ở tháng 1</b> — bạn chỉ đang luyện tập thói quen sai nhanh hơn.</li>
+  </ul>
+
+  <h2>Trước ngày thi</h2>
+  <div class="tw"><table>
+    <tr><th>Mốc</th><th>Việc</th></tr>
+    <tr><td>4 tuần trước</td><td>Đặt lịch thi (chỉ khi đã đạt mốc tuần 20). Chốt Academic hay General. Ở Việt Nam thi trên máy tính.</td></tr>
+    <tr><td>2 tuần trước</td><td>Thi lại đề cũ, đúng giờ, đúng thứ tự L→R→W (+S riêng). Không học từ mới.</td></tr>
+    <tr><td>3 ngày trước</td><td>Chỉ ôn lại sổ lỗi + đọc lại bài mẫu của chính mình. Không làm đề mới.</td></tr>
+    <tr><td>Hôm trước</td><td>Ngủ đủ. Chuẩn bị giấy tờ. Nghe 20 phút tiếng Anh cho "ấm tai", rồi nghỉ.</td></tr>
+  </table></div>
 </section>
 
 <!-- ================= TRACK ================= -->
@@ -1100,7 +1152,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
   <h2>Sổ điểm mock test</h2>
   <form class="log-form" id="mForm">
     <label><span>Ngày</span><input id="mDate" type="date"></label>
-    <label class="grow"><span>Tên đề</span><input id="mName" placeholder="Cam 18 Test 2"></label>
+    <label class="grow"><span>Tên đề</span><input id="mName" placeholder="Đề 2"></label>
     <label class="n"><span>L /40</span><input id="mL" type="number" inputmode="numeric" min="0" max="40"></label>
     <label class="n"><span>R /40</span><input id="mR" type="number" inputmode="numeric" min="0" max="40"></label>
     <label class="n"><span>W band</span><input id="mW" type="number" inputmode="decimal" min="0" max="9" step="0.5"></label>
@@ -1117,74 +1169,13 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <label><span>Loại lỗi</span><select id="eType"><option>Chính tả / số nhiều</option><option>Bị distractor lừa</option><option>Trùng từ (word matching)</option>
         <option>Bỏ qua từ hạn định (all/only/never)</option><option>Hết thời gian</option><option>Không biết từ</option>
         <option>Sai thì</option><option>Thiếu mạo từ</option><option>Thiếu phần của đề</option><option>Ngắt/ngập ngừng</option><option>Khác</option></select></label>
-    <label class="grow wide"><span>Ghi cụ thể</span><input id="eNote" placeholder="Câu 23 Cam 18 Test 2: viết ‘ticket’ thay vì ‘tickets’"></label>
+    <label class="grow wide"><span>Ghi cụ thể</span><input id="eNote" placeholder="Câu 23 đề 2: viết ‘ticket’ thay vì ‘tickets’"></label>
     <button class="btn" id="eAdd">Ghi lỗi</button>
   </form>
   <div id="eStats"></div>
   <div class="tw"><table id="eTable"></table></div>
 </section>
 
-<!-- ================= RESOURCES ================= -->
-<section id="s-res">
-  <div class="top"><h1>Tài nguyên</h1></div>
-  <p class="sub">Chỉ liệt kê thứ thật sự cần. Nhiều tài liệu hơn ≠ điểm cao hơn — làm hết Cambridge 15–20 tử tế
-  còn tốt hơn tải 40 bộ đề rồi không phân tích bài nào.</p>
-
-  <h2>Bắt buộc có</h2>
-  <div class="tw"><table>
-    <tr><th>Nguồn</th><th>Dùng để</th><th>Ghi chú</th></tr>
-    <tr><td><b>Cambridge IELTS 15–20</b> (sách + audio)</td><td>Đề chuẩn duy nhất đáng tin để đo điểm</td>
-        <td>Đây là đề thi thật đã dùng. Giữ 2 bộ mới nhất (19, 20) <b>chưa mở</b> để làm mock ở tuần 21–23</td></tr>
-    <tr><td><b>ielts.org</b> — Band Descriptors (Public Version)</td><td>Đọc <b>đúng</b> tiêu chí chấm Writing &amp; Speaking</td>
-        <td>Tải bản PDF chính thức. Đọc cột band 6 và 7 cạnh nhau, mỗi tuần 1 lần</td></tr>
-    <tr><td><b>IELTS Liz</b>&nbsp;· <b>IELTS Simon</b> (ex-examiner)</td><td>Chiến thuật &amp; bài mẫu thật, miễn phí</td>
-        <td>Simon là cựu examiner: bài mẫu của ông đơn giản đến mức bất ngờ — đó là bài học</td></tr>
-    <tr><td><b>Cambridge Vocabulary/Grammar for IELTS</b></td><td>Nền từ vựng &amp; ngữ pháp có bài tập</td>
-        <td>Làm ở tháng 1–2, đừng làm song song luyện đề nặng</td></tr>
-    <tr><td><b>British Council / IDP</b> — bài luyện miễn phí</td><td>Làm quen giao diện thi trên máy tính</td>
-        <td>Nếu thi computer-delivered, <b>phải</b> luyện trên máy vài lần</td></tr>
-  </table></div>
-
-  <h2>Nghe &amp; đọc mở rộng (miễn phí, hằng ngày)</h2>
-  <div class="grid g2">
-    <div class="card"><h4>Nghe</h4>
-      <ul>
-        <li><b>BBC 6 Minute English</b> — có transcript, đúng độ dài cho dictation</li>
-        <li><b>TED / TED-Ed</b> — có transcript; gần nhất với Part 4 &amp; Reading Academic</li>
-        <li><b>The Economist / FT / Guardian podcasts</b> — độ khó trên IELTS, luyện tai tốt</li>
-        <li><b>Podcast bạn thật sự thích</b> — quan trọng hơn mọi lời khuyên trên, vì bạn sẽ nghe đủ nhiều</li>
-      </ul></div>
-    <div class="card"><h4>Đọc</h4>
-      <ul>
-        <li><b>Guardian "long reads"</b>, <b>Aeon</b>, <b>BBC Future</b>, <b>National Geographic</b></li>
-        <li><b>Scientific American</b>, <b>Nature News</b> — đúng chất Passage 3</li>
-        <li>Mỗi bài: đọc 1 lần không tra từ → gạch 5 cụm hay → cho vào thẻ nhớ</li>
-      </ul></div>
-  </div>
-
-  <h2>Việc phải trả tiền (đừng tiết kiệm chỗ này)</h2>
-  <div class="note"><b>Writing cần người sửa.</b> Không ai tự lên 7.0 Writing bằng cách tự đọc bài mình —
-  bạn không thấy được lỗi mà bạn không biết là lỗi. Từ tuần 9, tối thiểu <b>2 bài/tháng</b> được giáo viên
-  (hoặc examiner cũ) chấm theo 4 tiêu chí. Đây là khoản đầu tư có ROI cao nhất trong cả lộ trình.<br><br>
-  <b>Speaking cần đối thoại thật.</b> Từ tuần 13, 1 buổi/tuần với người có thể hỏi bất ngờ và bắt lỗi.</div>
-
-  <h2>Nên tránh</h2>
-  <ul>
-    <li><b>"Bài mẫu band 9" để học thuộc</b> — examiner nhận ra ngay và hạ Task Response.</li>
-    <li><b>Đề "dự đoán"/đề tủ</b> — mất thời gian, và đề Task 2 xoay quanh một số nhóm chủ đề lặp lại nên học theo chủ đề hiệu quả hơn.</li>
-    <li><b>App chấm Writing bằng AI, coi là điểm thật</b> — dùng để bắt lỗi ngữ pháp thì tốt; tin band nó cho thì hại.</li>
-    <li><b>Làm 3 full test/ngày ở tháng 1</b> — bạn chỉ đang luyện tập thói quen sai nhanh hơn.</li>
-  </ul>
-
-  <h2>Trước ngày thi</h2>
-  <div class="tw"><table>
-    <tr><th>Mốc</th><th>Việc</th></tr>
-    <tr><td>4 tuần trước</td><td>Đặt lịch thi (chỉ khi đã đạt mốc tuần 20). Chốt Academic hay General, giấy hay máy.</td></tr>
-    <tr><td>2 tuần trước</td><td>2 full test/tuần, đúng giờ, đúng thứ tự L→R→W (+S riêng). Không học từ mới.</td></tr>
-    <tr><td>3 ngày trước</td><td>Chỉ ôn lại sổ lỗi + đọc lại bài mẫu của chính mình. Không làm đề mới.</td></tr>
-    <tr><td>Hôm trước</td><td>Ngủ đủ. Chuẩn bị giấy tờ. Nghe 20 phút tiếng Anh cho "ấm tai", rồi nghỉ.</td></tr>
-  </table></div>
-</section>
 
 <!-- ================= ÔN THI VSTEP ================= -->
 <section id="s-vsplan">
@@ -1240,7 +1231,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <li>Hỏi nơi nhận chứng chỉ (trường, cơ quan) xem họ cần bậc mấy và nhận chứng chỉ cấp trong bao lâu. Mỗi nơi quy định một khác.</li>
     <li>Từ <b>1/1/2027</b>, Thông tư 09/2026/TT-BGDĐT siết điều kiện với đơn vị tổ chức thi (ngân hàng đề, công bố kế hoạch thi trước ít nhất 60 ngày). Báo chí chưa nói gì về việc đổi cấu trúc đề, nhưng lịch và nơi thi có thể thay đổi, nên kiểm tra lại với đơn vị tổ chức.</li>
   </ul>
-  <p class="mini">Nguồn: <a href="https://vstep.vnu.edu.vn/test-format/" target="_blank" rel="noopener">định dạng đề</a> và <a href="https://vstep.vnu.edu.vn/scores-levels/" target="_blank" rel="noopener">bảng điểm</a> của Đại học Quốc gia Hà Nội; <a href="https://giaoduc.net.vn/truong-dai-hoc-dang-chuan-bi-gi-truoc-yeu-cau-moi-ve-to-chuc-thi-vstep-tu-112027-post264110.gd" target="_blank" rel="noopener">Tạp chí Giáo dục Việt Nam</a> về quy định từ 2027. Xem ngày 29/12/2026.</p>
+  <p class="mini">Cấu trúc đề và bảng điểm theo công bố của Đại học Quốc gia Hà Nội, xem ngày 29/12/2026.</p>
 </section>
 
 <section id="s-vslis">
@@ -1388,7 +1379,7 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
     <div id="vwTopic" class="pad-topic"></div>
     <textarea id="vwPad" lang="en" spellcheck="false" aria-label="Bài viết VSTEP" placeholder="Viết bài ở đây. Bài tự lưu trong máy khi đang gõ."></textarea>
     <div class="pad-foot"><span id="vwCount" class="pad-count">0 từ</span><span class="sp"></span>
-      <button type="button" class="btn gh sm" id="vwNew">Trang mới</button><button type="button" class="btn sm" id="vwSave">Lưu bản nháp</button></div>
+      <button type="button" class="btn gh sm" data-soat="vwPad" data-task="vwTask">Soát lỗi</button><button type="button" class="btn gh sm" id="vwNew">Trang mới</button><button type="button" class="btn sm" id="vwSave">Lưu bản nháp</button></div>
   </div>
   <div id="vwDrafts"></div>
 
@@ -1455,6 +1446,10 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 
 <section id="s-vstest"><div id="vsRoom"></div></section>
 
+<!-- ================= ĐỀ THI IELTS · NGHE ĐỌC THÊM ================= -->
+<section id="s-test"><div id="examRoom"></div></section>
+<section id="s-lib"><div id="libRoom"></div></section>
+
 <!-- ================= TIẾNG TRUNG ================= -->
 <section id="s-zh"><div id="zh-main"></div></section>
 
@@ -1471,9 +1466,10 @@ if(/^http/.test(location.protocol)){var l=document.createElement('link');l.rel='
 <!-- thanh dưới: điện thoại -->
 <nav id="tabbar" aria-label="Lối tắt">
   <button type="button" data-tab="hub"><svg class="i"><use href="#i-home"/></svg><span>Trang chính</span></button>
-  <button type="button" data-tab="menu"><svg class="i"><use href="#i-list"/></svg><span>Mục lục</span></button>
+  <button type="button" data-tab="plan"><svg class="i"><use href="#i-route"/></svg><span>Lộ trình</span></button>
   <button type="button" data-tab="drill"><svg class="i"><use href="#i-clipboard"/></svg><span>Bài tập</span></button>
-  <button type="button" data-tab="cards"><svg class="i"><use href="#i-layers"/></svg><span>Thẻ nhớ</span></button>
+  <button type="button" data-tab="test"><svg class="i"><use href="#i-timer"/></svg><span>Thi thử</span></button>
+  <button type="button" data-tab="menu"><svg class="i"><use href="#i-list"/></svg><span>Mục lục</span></button>
 </nav>
 
 <!-- đang làm một việc trong lộ trình -->

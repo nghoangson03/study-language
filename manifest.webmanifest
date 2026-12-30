@@ -6,8 +6,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#141a18",
- "theme_color": "#141a18",
+ "background_color": "#e8f5f9",
+ "theme_color": "#e8f5f9",
  "categories": [
   "education"
  ],
@@ -46,7 +46,7 @@
    "url": "./#vstep",
    "icons": [
     {
-     "src": "img/go-en.png",
+     "src": "img/go-vstep.png",
      "sizes": "96x96",
      "type": "image/png"
     }

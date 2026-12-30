@@ -1,13 +1,13 @@
 /* ===== settings.js · màu nền, cỡ chữ, giọng đọc từng thứ tiếng, cách hiển thị chữ, sao lưu tiến độ ===== */
 const Settings=(()=>{
 const box=$('#settings'),de=document.documentElement;
-const THEMES=[['dark','Tối','#141a18','#e9eee8','#93bcff'],['light','Sáng','#eff1f7','#20223f','#2a4fc4'],['paper','Giấy ngà','#efe7d6','#36291d','#2347a6']];
+const THEMES=[['light','Sáng','#e8f5f9','#14264b','#1f66c4'],['dark','Đêm','#0f1a33','#ecf2fc','#8fc7ff'],['paper','Giấy ngà','#efe7d6','#36291d','#2347a6']];
 const ZOOM=[.9,1,1.1,1.2,1.3];
 const KEYS=/^(i7|hn|jp|ko)_/;
 
-function bar(){const m=$('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.body).getPropertyValue(innerWidth<1100?'--bg2':'--bg').trim()}
+function bar(){const m=$('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.body).backgroundColor}
 function theme(t){
-  if(t==='dark')delete de.dataset.theme;else de.dataset.theme=t;LS.set('theme',t);bar();
+  if(t==='light')delete de.dataset.theme;else de.dataset.theme=t;LS.set('theme',t);bar();
   /* bảng tập viết của tiếng Trung, Nhật, Hàn lấy màu lúc vẽ nên cần vẽ lại */
   document.dispatchEvent(new Event('themechange'))}
 function zoom(z){de.style.setProperty('--zoom',z);LS.set('zoom',z)}
@@ -57,7 +57,7 @@ function home(){
     '<p class="mini">Mở menu của trình duyệt rồi chọn “Thêm vào màn hình chính”.</p>')+'</div>'}
 
 function draw(){
-  const t=LS.get('theme','dark'),z=LS.get('zoom',1);
+  const t=LS.get('theme','light'),z=LS.get('zoom',1);
   box.innerHTML='<div class="st-h"><h2>Cài đặt</h2><button type="button" class="ib" data-k="x" aria-label="Đóng cài đặt">'+icon('x')+'</button></div><div class="st-b">'+
     '<h3>Màu nền</h3><div class="themes" role="group" aria-label="Màu nền">'+THEMES.map(([k,n,bg,tx,ac])=>'<button type="button" data-theme-set="'+k+'" aria-pressed="'+(k===t)+'"><span style="background:'+bg+';color:'+tx+'">Aa<i style="background:'+ac+';opacity:1"></i><i></i></span>'+n+'</button>').join('')+'</div>'+
     '<h3>Cỡ chữ trong bài</h3><div class="zoomer"><button type="button" class="ib" data-k="z-" aria-label="Chữ nhỏ hơn"'+(z<=ZOOM[0]?' disabled':'')+'>'+icon('minus')+'</button><output>'+Math.round(z*100)+'%</output><button type="button" class="ib" data-k="z+" aria-label="Chữ to hơn"'+(z>=ZOOM[ZOOM.length-1]?' disabled':'')+'>'+icon('plus')+'</button></div>'+

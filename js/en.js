@@ -127,6 +127,12 @@ const Drill=(()=>{
 
 /* ---------- từ vựng ---------- */
 const VOC_ALL=Object.entries(VOC).flatMap(([t,a])=>a.map(r=>({t,w:r[0],vi:r[1],ex:r[2]})));
+/* từ người học tự lưu khi đọc: một bộ thẻ riêng, đứng đầu danh sách. i7_mine = [[từ, nghĩa, câu chứa từ], …] */
+const Mine=(()=>{const name='Từ đã lưu';let a=LS.get('mine',[]);
+  const sync=()=>{for(let i=VOC_ALL.length;i--;)if(VOC_ALL[i].t===name)VOC_ALL.splice(i,1);if(a.length){VOC[name]=a;a.forEach(r=>VOC_ALL.push({t:name,w:r[0],vi:r[1],ex:r[2]}))}else delete VOC[name]};
+  const has=w=>{w=w.toLowerCase();return VOC_ALL.some(x=>x.w.toLowerCase()===w)};sync();
+  return{name,has,add(w,vi,ex){if(has(w))return;a.unshift([w,vi,ex||w]);LS.set('mine',a);sync();changed()},drop(w){const i=a.findIndex(r=>r[0]===w);if(i<0)return;const [r]=a.splice(i,1);LS.set('mine',a);sync();changed();return()=>{a.splice(i,0,r);LS.set('mine',a);sync();changed()}}}})();
+const vocKeys=()=>{const k=Object.keys(VOC);return VOC[Mine.name]?[Mine.name,...k.filter(x=>x!==Mine.name)]:k};
 const known=()=>{const s=LS.get('fcs',{});return w=>(s[w]||0)>=2};
 /* tô đậm cả cụm trong câu mẫu, kể cả khi đã chia thì, thêm s hoặc chen thêm vài từ; không thấy cả cụm thì tô từng từ */
 const IRR={get:'got',go:'went|gone',rise:'rose|risen',grow:'grew|grown',overtake:'overtook'};
@@ -140,13 +146,13 @@ function markIn(ex,w){
 {const box=$('#vocTopics');
  box.insertAdjacentHTML('beforebegin','<div class="voc-q"><input type="search" id="vocQ" placeholder="Lọc theo cụm từ hoặc nghĩa tiếng Việt" aria-label="Lọc từ vựng"><span class="mini" id="vocN"></span></div>');
  const draw=()=>{const k=known(),q=norm($('#vocQ').value.trim());let n=0;
-  box.innerHTML=Object.entries(VOC).map(([t,a])=>{const rows=a.filter(r=>!q||norm(r.join(' ')).includes(q));if(!rows.length)return'';n+=rows.length;const kn=a.filter(r=>k(r[0])).length;
+  box.innerHTML=vocKeys().map(t=>{const a=VOC[t],rows=a.filter(r=>!q||norm(r.join(' ')).includes(q));if(!rows.length)return'';n+=rows.length;const kn=a.filter(r=>k(r[0])).length;
    return '<details'+(q?' open':'')+'><summary><span>'+esc(t)+' <small>'+a.length+' cụm'+(kn?', thuộc '+kn:'')+'</small></span></summary><div class="tw"><table class="voc stk0"><tr><th></th><th>Cụm từ</th><th>Nghĩa</th><th>Câu mẫu</th></tr>'+
-    rows.map(r=>'<tr data-w="'+esc(r[0])+'"><td>'+sayBtn(r[0])+'</td><td class="eng"><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td class="eng ex">'+esc(r[2])+'</td></tr>').join('')+
+    rows.map(r=>'<tr data-w="'+esc(r[0])+'"><td>'+sayBtn(r[0])+'</td><td class="eng"><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td class="eng ex">'+esc(r[2])+(t===Mine.name?' <button type="button" class="ib" data-drop="'+esc(r[0])+'" aria-label="Bỏ '+esc(r[0])+' khỏi từ đã lưu">'+icon('trash')+'</button>':'')+'</td></tr>').join('')+
     '</table></div><button type="button" class="btn gh sm" data-deck="'+esc(t)+'">'+icon('layers')+'Học bằng thẻ nhớ</button></details>'}).join('')||'<p class="muted">Không có cụm nào khớp. Thử bỏ bớt chữ hoặc gõ nghĩa tiếng Việt.</p>';
   $('#vocN').textContent=q?n+' cụm khớp':VOC_ALL.length+' cụm, '+Object.keys(VOC).length+' chủ đề'};
  $('#vocQ').addEventListener('input',draw);draw();document.addEventListener('nav',e=>{if(e.detail.route==='en/voc'&&!$('#vocQ').value){const o=$$('details[open]',box).map(d=>$$('details',box).indexOf(d));draw();o.forEach(i=>{const d=$$('details',box)[i];if(d)d.open=true})}});
- box.addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(b)Flash.open(b.dataset.deck)})}
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-deck]'),d=e.target.closest('[data-drop]');if(b)Flash.open(b.dataset.deck);else if(d){const back=Mine.drop(d.dataset.drop),re=()=>{draw();const o=$('details',box);if(o&&VOC[Mine.name])o.open=true};re();toast('Đã bỏ “'+d.dataset.drop+'”.',()=>{back();re()})}})}
 /* mở đúng một cụm (từ ô tìm kiếm) */
 function vocOpen(w){Nav.open('en/voc');$('#vocQ').value='';$('#vocQ').dispatchEvent(new Event('input'));reveal($$('#vocTopics tr[data-w]').find(r=>r.dataset.w===w))}
 $('#vocPara').innerHTML='<div class="tw"><table><tr><th>Từ thường (band 5–6)</th><th>Cách nói band 7 trở lên</th></tr>'+PARAPAIRS.map(p=>'<tr><td class="eng">'+p[0]+'</td><td class="eng"><b>'+p[1]+'</b></td></tr>').join('')+'</table></div>';
@@ -162,7 +168,7 @@ const Flash=(()=>{
     on=false;const k=known(),last=LS.get('fcdeck','');
     root.innerHTML='<div class="top"><h1>Thẻ nhớ</h1></div><p class="sub">Chọn một chủ đề, mỗi lượt '+SIZE+' thẻ, thẻ chưa thuộc ra trước. Bấm “Nhớ rồi” hai lần ở hai lượt khác nhau thì thẻ được tính là đã thuộc.</p>'+
       '<div class="row room-go">'+(last&&(last==='ALL'||VOC[last])?'<button type="button" class="btn" data-k="'+esc(last)+'">Học tiếp: '+esc(nm(last))+'</button>':'')+seg()+'</div><h2>Chọn chủ đề</h2><div class="decks">'+
-      ['ALL',...Object.keys(VOC).sort((a,b)=>Nav.home==='vstep'?b.startsWith('VSTEP')-a.startsWith('VSTEP'):0)].map(t=>{const a=list(t),n=a.filter(x=>k(x.w)).length;return deckBtn('data-k="'+esc(t)+'"',esc(nm(t)),'',a.length+' thẻ','<em>thuộc '+n+'</em>',n/a.length*100)}).join('')+
+      ['ALL',...vocKeys().sort((a,b)=>a===Mine.name?-1:b===Mine.name?1:Nav.home==='vstep'?b.startsWith('VSTEP')-a.startsWith('VSTEP'):0)].map(t=>{const a=list(t),n=a.filter(x=>k(x.w)).length;return deckBtn('data-k="'+esc(t)+'"',esc(nm(t)),'',a.length+' thẻ','<em>thuộc '+n+'</em>',n/a.length*100)}).join('')+
       '</div><p class="room-end"><button type="button" class="lk" data-a="reset">Xoá tiến độ thẻ</button></p>'}
   function start(t,only){
     topic=t;LS.set('fcdeck',t);const s=LS.get('fcs',{});
@@ -240,7 +246,7 @@ $('#p3bank').innerHTML=qBank(P3,'Mỗi câu trả lời <b>4–6 câu</b>, dùng
       mr.onstop=()=>{clearInterval(tick);s.getTracks().forEach(x=>x.stop());Voice.mic(false);go.innerHTML=icon('rec')+'Ghi âm';go.classList.remove('danger');n++;st.textContent='Nghe lại và ghi ra: chỗ ngừng lâu, từ lặp, âm cuối bị rơi, lỗi thì.';
         const d=document.createElement('div');d.className='rec-i';d.innerHTML='<b>Bản ghi '+n+'</b> <small>'+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+', '+mmss(Math.round((Date.now()-t0)/1000))+'</small><audio controls src="'+URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}))+'"></audio>';$('#rcList').prepend(d)};
       mr.start();t0=Date.now();go.innerHTML='Dừng ghi';go.classList.add('danger');tick=setInterval(()=>{st.innerHTML='<span class="tag b">Đang ghi '+mmss(Math.round((Date.now()-t0)/1000))+'</span>'},500);
-    }catch(e){Voice.mic(false);st.innerHTML='Không dùng được micro. Hãy cho phép trang dùng micro trong thanh địa chỉ, hoặc ghi bằng ứng dụng ghi âm của máy: quan trọng là <b>có nghe lại</b>.'}}
+    }catch(e){Voice.mic(false);st.innerHTML='Không dùng được micro. Hãy cho phép trang dùng micro trong thanh địa chỉ, rồi bấm Ghi âm lại.'}}
 })();
 
 /* ---------- đồng hồ thi: chạy tiếp khi sang mục khác, giờ còn lại hiện ở mục lục ---------- */
@@ -309,3 +315,12 @@ errRender();
 
 /* bảng nhiều cột trong bài học: điện thoại xếp thành khối */
 $$('main>section:not(#s-zh,#s-jp,#s-ko)').forEach(stackTables);
+
+/* ---------- bảng tiêu chí chấm (data/rubric-en.js) và nút Soát lỗi ở các vở viết ---------- */
+document.addEventListener('nav',async()=>{const L=$$('main>section.on [data-tc]').filter(x=>!x.firstChild);if(!L.length)return;
+  try{await loadOnce('data/rubric-en.js')}catch(e){L.forEach(x=>x.innerHTML='<p class="mini">Chưa tải được bảng tiêu chí. Kiểm tra mạng rồi mở lại trang này.</p>');return}
+  L.forEach(x=>{if(!x.firstChild)x.innerHTML=BANDS_TC[x.dataset.tc].map(([n,d,b])=>'<details><summary><span>'+n+' <small>'+d+'</small></span></summary><ol class="tc-l">'+b.map((t,i)=>'<li'+(i===2||i===3?' class="on"':'')+'><b>'+(i+4)+'</b><span>'+t+'</span></li>').join('')+'</ol></details>').join('')})});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-soat]');if(!b)return;const pad=$('#'+b.dataset.soat),k=$('#'+b.dataset.task).value,vs=b.dataset.soat==='vwPad',box=b.closest('.pad');
+  let o=box.nextElementSibling;if(!o||!o.matches('.soat-o')){o=document.createElement('div');o.className='soat-o';o.setAttribute('aria-live','polite');box.after(o)}
+  try{await loadOnce('js/soat.js')}catch(x){toast('Chưa tải được phần soát lỗi.');return}
+  o.innerHTML=Soat.html(pad.value,vs?(k==='1'?{min:120,task:'thu'}:{min:250,task:2}):{min:k==='1'?150:250,task:+k});o.scrollIntoView({block:'nearest'})});

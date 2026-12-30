@@ -11,9 +11,10 @@ document.addEventListener('nav',e=>{
   ({route,lang,home}=e.detail);const page=route.split('/').slice(0,2).join('/'),hub=!route.includes('/'),it=Nav.item(page);
   body.dataset.page=hub?lang+'/hub':page;
   $$('#rail [data-subj]').forEach(b=>b.setAttribute('aria-current',b.dataset.subj===home));
-  const c=$('#tb-menu .cell');c.dataset.l=home;c.textContent=SUBJ[home].g;
+  $('#tb-menu .pic').dataset.l=hub?'app':home;
+  /* tem của bài trên tiêu đề, dấu bưu điện khi đã học */
+  const st=!hub&&(/^en\/lib\//.test(route)&&Lib.pic(route.slice(7))||TEM[page.split('/')[1]]),de=document.documentElement;if(st){de.dataset.stamp=st;de.style.setProperty('--stamp','url("'+new URL('img/tem-'+st+'.webp',document.baseURI).href+'")')}else delete de.dataset.stamp;body.classList.toggle('learned',read(page));
   $('#nav-name').textContent=SUBJ[home].n;$('#nav-goal').textContent=SUBJ[home].goal;
-  const td=$('#tabbar [data-tab="drill"]');$('span',td).textContent=home==='vstep'?'Đề thi':'Bài tập';
   $$('#tabbar button').forEach(b=>{const t=b.dataset.tab;b.setAttribute('aria-current',t==='menu'?false:page===tab(t))});
   Settings.bar();drawer(false);endnav();toc();place();bar();
   const on=$('.nb.on');if(on&&on.offsetParent)into($('#navlist'),on)});
@@ -22,11 +23,11 @@ document.addEventListener('redraw',()=>{toc();place();bar()});
 /* tên trên thanh, nút quay lại, và chế độ tập trung: đang làm bài hay lật thẻ thì cất thanh dưới cho rộng chỗ */
 function place(){
   const [l,v,s]=Nav.route.split('/'),sec=$('main>section.on'),it=Nav.item(l+(v?'/'+v:''));if(!sec||!it)return;
-  const quiz=l!=='en'&&v==='luyentap'&&$('.quiz',sec),h=v==='ngp'&&s&&$('h1',sec);let k=s;try{k=s&&decodeURIComponent(s)}catch(e){}
+  const quiz=l!=='en'&&v==='luyentap'&&$('.quiz',sec),h=/^(ngp|test|lib)$/.test(v)&&s&&$('h1',sec);let k=s;try{k=s&&decodeURIComponent(s)}catch(e){}
   const t=!v?'':h?h.textContent:v==='drill'&&k?k==='mix'?'10 câu trộn':(DRILLS[k]||{n:it[2]}).n:v==='flash'&&k?k==='ALL'?'Tất cả chủ đề':k:it[2],task=(s||quiz)&&Plans.doing();
   $('#tb-title').textContent=t||SUBJ[Nav.home].n;$('#tb-sub').textContent=task?'Lộ trình, tuần '+task:!t?'Học ngoại ngữ':s?it[2]:SUBJ[Nav.home].n;document.title=(t?t+' · ':'')+SUBJ[Nav.home].n+' · Học Ngoại Ngữ';
   const up=!!(s||quiz);$('#tb-back').hidden=!up;$('#tb-menu').hidden=up;$('#tb-back').setAttribute('aria-label',task?'Về lộ trình':'Quay lại '+it[2]);
-  const doing=!!(quiz&&$('.qtop',quiz));body.classList.toggle('focus',doing||!!(s&&(v==='drill'||v==='flash')));guard(doing);segs()}
+  const doing=!!(quiz&&$('.qtop',quiz));body.classList.toggle('focus',doing||!!(s&&/^(drill|flash|test|vstest)$/.test(v)));guard(doing);segs()}
 /* bài tập Trung, Nhật, Hàn không có địa chỉ riêng: nút Back của Android thoát bài về danh sách trước, chưa rời trang */
 let quizBack=null;
 function guard(on){
@@ -38,7 +39,7 @@ function up(){if(Plans.doing()){Plans.back();return}const q=$('main>section.on :
 function segs(){$$('main>section.on :is(.seg,.dlg-list)').forEach(b=>{if(b.scrollWidth>b.clientWidth+2)into(b,$('[aria-pressed="true"]',b),1)})}
 
 /* ---------- đổi thứ tiếng, thanh dưới, ngăn mục lục ---------- */
-const tab=t=>t==='hub'?home:t==='drill'?home==='vstep'?'en/vstest':lang==='en'?'en/drill':lang+'/luyentap':lang==='en'?'en/flash':lang+'/the';
+const tab=t=>t==='hub'?home:t==='plan'?Plans.page(home):t==='test'?testPage(home):lang==='en'?'en/drill':lang+'/luyentap';
 let closer=null; /* nút Back của Android đóng ngăn mục lục trước, không rời trang */
 function drawer(on){
   if(on===body.classList.contains('navopen'))return;body.classList.toggle('navopen',on);$('#tb-menu').setAttribute('aria-expanded',on);
@@ -77,7 +78,8 @@ function bar(){
   $('#readbar').style.transform='scaleX('+(h>200?Math.min(1,y/h):0)+')';
   /* điện thoại: cuộn xuống đọc thì cất thanh dưới, cuộn ngược lên hoặc tới cuối trang thì hiện lại */
   if(Math.abs(d)>6||y>=h-24){body.classList.toggle('down',d>0&&y>90&&y<h-24);last=y}
-  $('#totop').classList.toggle('show',y>innerHeight*1.4&&(innerWidth>=1100||!body.classList.contains('down')));spy()}
+  $('#totop').classList.toggle('show',y>innerHeight*1.4&&(innerWidth>=1100||!body.classList.contains('down')));
+  const h1=$('main>section.on h1');body.classList.toggle('titled',!h1||h1.getBoundingClientRect().bottom<$('#topbar').offsetHeight+4);spy()}
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;bar()})},{passive:true});
 $('#totop').onclick=()=>scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});
 
@@ -85,10 +87,10 @@ $('#totop').onclick=()=>scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});
 let heads=[];
 function toc(){
   const sec=$('main>section.on'),box=$('#toc');$$('.toc-in').forEach(x=>x.remove());heads=[];
-  if(sec&&route.includes('/')&&!/\/(drill|flash|track|tools|vstest|the|luyentap|tuvung|hoithoai|lotrinh|kana|hangul|kanji|chuhan)$/.test(body.dataset.page)){
+  if(sec&&route.includes('/')&&!/\/(drill|flash|track|tools|test|lib|vstest|the|thithu|doc|luyentap|tuvung|hoithoai|lotrinh|kana|hangul|kanji|chuhan)$/.test(body.dataset.page)){
     const g=$$('.gram>details',sec);
     heads=g.length?g.map(d=>({el:d,t:($('summary h3',d)||$('summary b',d)||$('summary',d)).textContent})):
-      $$(sec.id==='s-ngp'&&$('.ga-content',sec)?'.ga-content h3,h2':'h2',sec).filter(h=>!h.closest(sec.id==='s-res'?'.card,details':'.rs-box,.card,details')&&h.offsetParent).map(h=>({el:h,t:h.textContent}))}
+      $$(sec.id==='s-ngp'&&$('.ga-content',sec)?'.ga-content h3,h2':'h2',sec).filter(h=>!h.closest('.card,details')&&h.offsetParent).map(h=>({el:h,t:h.textContent}))}
   if(heads.length<3)heads=[];
   const li=heads.map((h,i)=>'<a href="#'+esc(route)+'" data-i="'+i+'">'+esc(h.t.trim())+'</a>');
   $('main').classList.toggle('has-toc',!!heads.length);box.hidden=!heads.length;box.innerHTML=heads.length?'<p>Trong bài này</p>'+li.join(''):'';
@@ -109,7 +111,7 @@ function endnav(){
   sec.insertAdjacentHTML('beforeend','<div class="endnav auto">'+(p?'<button type="button" class="pn" data-route="'+l+'/'+p[0]+'"><small>Trước đó</small><b>'+p[2]+'</b></button>':'<span></span>')+
     '<button type="button" class="btn gh read'+(d?' on':'')+'" data-read="'+r+'">'+icon('check')+(d?'Đã học':'Đánh dấu đã học')+'</button>'+
     (n?'<button type="button" class="pn nx" data-route="'+l+'/'+n[0]+'"><small>Tiếp theo</small><b>'+n[2]+'</b></button>':'<span></span>')+'</div>')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(!b)return;const m=LS.get('read',{}),r=b.dataset.read;if(m[r])delete m[r];else m[r]=true;LS.set('read',m);endnav();marks();$('[data-read]').focus({preventScroll:true})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(!b)return;const m=LS.get('read',{}),r=b.dataset.read;if(m[r])delete m[r];else m[r]=true;LS.set('read',m);body.classList.toggle('learned',!!m[r]);endnav();marks();$('[data-read]').focus({preventScroll:true})});
 
 /* ---------- dấu nhỏ cạnh tên mục trong mục lục ---------- */
 const badge=(r,h)=>{const b=Nav.btn(r);if(!b)return;let e=$('em.bdg',b);if(!h){if(e)e.remove();return}if(!e){e=document.createElement('em');e.className='bdg';b.appendChild(e)}if(e.innerHTML!==h)e.innerHTML=h};
@@ -119,6 +121,8 @@ function marks(){
   const g=Gram.stats();badge('en/ngp',g.d?g.d+'/'+g.n:'')}
 document.addEventListener('progress',marks);marks();
 
+/* mục lục bản thu của từ và câu lẻ: tải sớm để lần chạm đầu tiên phát được ngay */
+addEventListener('load',()=>setTimeout(Track.words,600));
 /* học khi mất mạng: sw.js giữ một bản trong máy, có mạng thì luôn lấy bản mới */
 if('serviceWorker' in navigator&&/^http/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 
